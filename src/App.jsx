@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header'
-import Hero from './components/Hero'
-import TypesPage from './components/TypesPage'
-import ActivePage from './components/ActivePage'
 import Detail from './components/Detail'
+import HomePage from './pages/HomePage'
+import TypesPage from './pages/TypesPage'
+import ActivePage from './pages/ActivePage'
 import useRoute from './lib/useRoute'
 
 export default function App() {
@@ -15,7 +15,7 @@ export default function App() {
     <div className="min-h-screen overflow-x-clip">
       <Header route={route} />
       <main key={route}>
-        {route === 'home' && <Hero />}
+        {route === 'home' && <HomePage />}
         {route === 'types' && <TypesPage onOpen={(id) => setOpen({ kind: 'type', id })} />}
         {route === 'active' && <ActivePage onOpen={(id) => setOpen({ kind: 'sat', id })} />}
       </main>

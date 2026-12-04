@@ -1,5 +1,5 @@
-import Catalogue from './Catalogue'
-import PageHead from './PageHead'
+import Catalogue from '../components/Catalogue'
+import PageHead from '../components/PageHead'
 import OrbitDiagram from '../art/OrbitDiagram'
 import { SATS, typeById } from '../data'
 
