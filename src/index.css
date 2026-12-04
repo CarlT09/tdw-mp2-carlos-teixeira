@@ -32,6 +32,26 @@
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
   }
+  html::-webkit-scrollbar {
+    width: 10px;
+  }
+  html::-webkit-scrollbar-track {
+    background: var(--color-paper-2);
+    border-left: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+  }
+  html::-webkit-scrollbar-thumb {
+    background: var(--color-ink);
+    border-radius: 0;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: var(--color-vermilion);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-ink) var(--color-paper-2);
+    }
+  }
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -58,6 +78,28 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@utility atlas-scroll {
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: var(--color-paper-2);
+    border-left: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--color-ink);
+    border-radius: 0;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--color-vermilion);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink) var(--color-paper-2);
   }
 }
 
@@ -120,6 +162,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .spin-a,
   .spin-b,
   .spin-c,
