@@ -1,17 +1,7 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-const VALID_TYPES = new Set([
-  'all',
-  'comms',
-  'observation',
-  'navigation',
-  'weather',
-  'science',
-  'station',
-  'broadband',
-  'cubesat',
-])
+const VALID_TYPES = new Set(['all', 'comms', 'observation', 'navigation', 'weather', 'science', 'station', 'broadband', 'cubesat'])
 const VALID_ORBITS = new Set(['all', 'LEO', 'MEO', 'GEO', 'HEO'])
 const VALID_SORTS = new Set(['default', 'alt_desc', 'alt_asc', 'name_asc', 'newest'])
 
@@ -59,11 +49,7 @@ export function useSatelliteFilters() {
     )
   }, [setSearchParams])
 
-  const hasActiveFilters =
-    filters.type !== 'all' ||
-    filters.orbit !== 'all' ||
-    filters.sort !== 'default' ||
-    filters.q.trim() !== ''
+  const hasActiveFilters = filters.type !== 'all' || filters.orbit !== 'all' || filters.sort !== 'default' || filters.q.trim() !== ''
 
   return { filters, setFilter, resetFilters, hasActiveFilters }
 }

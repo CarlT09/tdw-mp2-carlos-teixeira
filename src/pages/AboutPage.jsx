@@ -60,7 +60,9 @@ export default function AboutPage() {
                 A field guide for what flies above your head.
               </h2>
               <p className="mt-5 text-[16px] leading-[1.65] text-ink/85">
-                Thousands of active spacecraft are orbiting Earth right now, handling weather forecasts, phone maps, climate monitoring, and live television. Perigee organizes them like a printed scientific atlas—separating general spacecraft families on warm paper from live working satellites on deep navy ink.
+                Thousands of active spacecraft are orbiting Earth right now, handling weather forecasts, phone maps, climate monitoring, and
+                live television. Perigee organizes them like a printed scientific atlas—separating general spacecraft families on warm paper
+                from live working satellites on deep navy ink.
               </p>
             </div>
 
@@ -96,7 +98,13 @@ export default function AboutPage() {
             <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60">
               Orbital zones · altitude, log scale (km)
             </div>
-            <AltitudeLadder bands={[[400, 800], [20000, 20400], [35786, 35786]]} />
+            <AltitudeLadder
+              bands={[
+                [400, 800],
+                [20000, 20400],
+                [35786, 35786],
+              ]}
+            />
           </div>
 
           <div className="mt-6 grid gap-6 md:grid-cols-3">
@@ -115,9 +123,7 @@ export default function AboutPage() {
           <div className="grid gap-10 lg:grid-cols-2">
             <div>
               <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink/60">03 · Plain-English glossary</div>
-              <h2 className="mt-3 font-display text-[clamp(32px,3.2vw,44px)] leading-[0.95] tracking-tight">
-                How to read each plate
-              </h2>
+              <h2 className="mt-3 font-display text-[clamp(32px,3.2vw,44px)] leading-[0.95] tracking-tight">How to read each plate</h2>
               <dl className="mt-6">
                 {TERMS.map((item) => (
                   <div key={item.label} className="border-t border-ink/30 py-4">
@@ -131,11 +137,10 @@ export default function AboutPage() {
             <div className="flex flex-col justify-between border border-ink bg-ink p-7 text-paper">
               <div>
                 <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ochre">04 · About the build</div>
-                <h2 className="mt-3 font-display text-[clamp(32px,3.2vw,44px)] leading-[0.95] tracking-tight">
-                  Interactive web atlas
-                </h2>
+                <h2 className="mt-3 font-display text-[clamp(32px,3.2vw,44px)] leading-[0.95] tracking-tight">Interactive web atlas</h2>
                 <p className="mt-4 text-[15px] leading-relaxed text-paper/80">
-                  Built with React, Vite, Tailwind CSS, and React Router, combining custom flat-vector illustrations and schematic orbit diagrams. Orbit drawings use a logarithmic scale so low and geostationary orbits fit inside the same frame.
+                  Built with React, Vite, Tailwind CSS, and React Router, combining custom flat-vector illustrations and schematic orbit
+                  diagrams. Orbit drawings use a logarithmic scale so low and geostationary orbits fit inside the same frame.
                 </p>
               </div>
 

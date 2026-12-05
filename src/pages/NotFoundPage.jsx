@@ -12,7 +12,15 @@ const Intruder = (
         <AlienArt />
       </g>
     </g>
-    <g fontFamily="DM Mono, monospace" fontSize={15} fill={RED} style={{ paintOrder: 'stroke' }} stroke="#F1E8D4" strokeWidth={8} strokeLinejoin="round">
+    <g
+      fontFamily="DM Mono, monospace"
+      fontSize={15}
+      fill={RED}
+      style={{ paintOrder: 'stroke' }}
+      stroke="#F1E8D4"
+      strokeWidth={8}
+      strokeLinejoin="round"
+    >
       <text y={-112} textAnchor="middle" letterSpacing={1.5}>
         not a satellite
       </text>
@@ -48,8 +56,21 @@ export default function NotFoundPage() {
           <br />a{' '}
           <span className="relative inline-block italic text-vermilion">
             satellite!
-            <svg aria-hidden className="absolute -bottom-[0.02em] left-0 w-full" viewBox="0 0 100 12" preserveAspectRatio="none" height="12">
-              <path d="M2 8 Q 50 -2 98 8" fill="none" stroke="#0F1B3D" strokeWidth="1.5" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
+            <svg
+              aria-hidden
+              className="absolute -bottom-[0.02em] left-0 w-full"
+              viewBox="0 0 100 12"
+              preserveAspectRatio="none"
+              height="12"
+            >
+              <path
+                d="M2 8 Q 50 -2 98 8"
+                fill="none"
+                stroke="#0F1B3D"
+                strokeWidth="1.5"
+                strokeDasharray="3 4"
+                vectorEffect="non-scaling-stroke"
+              />
             </svg>
           </span>
         </h1>
@@ -70,13 +91,19 @@ export default function NotFoundPage() {
       </div>
 
       {/* side figures */}
-      <div className="pop absolute bottom-10 left-[var(--gutter)] z-10 hidden w-[200px] bg-paper/90 lg:block" style={{ animationDelay: '.6s' }}>
+      <div
+        className="pop absolute bottom-10 left-[var(--gutter)] z-10 hidden w-[200px] bg-paper/90 lg:block"
+        style={{ animationDelay: '.6s' }}
+      >
         <div className="font-display text-[56px] leading-none">10,000+</div>
         <div className="mt-2 border-t border-ink pt-2 font-mono text-[11px] uppercase leading-snug tracking-[0.14em] text-ink/70">
           working satellites orbiting right now
         </div>
       </div>
-      <div className="pop absolute bottom-10 right-[var(--gutter)] z-10 hidden w-[200px] bg-paper/90 text-right lg:block" style={{ animationDelay: '.7s' }}>
+      <div
+        className="pop absolute bottom-10 right-[var(--gutter)] z-10 hidden w-[200px] bg-paper/90 text-right lg:block"
+        style={{ animationDelay: '.7s' }}
+      >
         <div className="font-display text-[56px] leading-none">+1</div>
         <div className="mt-2 border-t border-ink pt-2 font-mono text-[11px] uppercase leading-snug tracking-[0.14em] text-ink/70">
           object that is not one of them

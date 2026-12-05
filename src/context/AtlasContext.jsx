@@ -1,11 +1,5 @@
 import { createContext, useContext, useEffect, useReducer } from 'react'
-import {
-  createUserWithEmailAndPassword,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-} from 'firebase/auth'
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth'
 import { auth, firebaseConfigured, googleProvider } from '../services/firebase'
 
 const AtlasContext = createContext(null)
@@ -72,9 +66,7 @@ function atlasReducer(state, action) {
     }
     case 'UPDATE_NOTE': {
       if (!state.user) return state
-      const next = state.saved.map((item) =>
-        item.id === action.id ? { ...item, note: action.note } : item,
-      )
+      const next = state.saved.map((item) => (item.id === action.id ? { ...item, note: action.note } : item))
       writeSaved(state.user.uid, next)
       return { ...state, saved: next }
     }

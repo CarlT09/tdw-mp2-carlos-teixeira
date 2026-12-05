@@ -53,10 +53,7 @@ export default function SavedPage() {
             {saved.map((item) => {
               const t = typeById(item.kind) || typeById('observation')
               return (
-                <article
-                  key={item.id}
-                  className="pop flex flex-col border border-ink bg-cream p-5 shadow-[5px_5px_0_0_#0F1B3D]"
-                >
+                <article key={item.id} className="pop flex flex-col border border-ink bg-cream p-5 shadow-[5px_5px_0_0_#0F1B3D]">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60">

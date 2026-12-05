@@ -87,7 +87,10 @@ export const TYPES = [
       'Sounders read temperature and humidity through the atmosphere.',
       'The data feed forecast models and storm warnings.',
     ],
-    bands: [[800, 850], [35786, 35786]],
+    bands: [
+      [800, 850],
+      [35786, 35786],
+    ],
     alt: 35786,
     incl: 8,
   },

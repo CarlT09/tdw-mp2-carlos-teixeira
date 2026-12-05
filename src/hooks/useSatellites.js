@@ -29,10 +29,7 @@ export function useInfiniteSatellites({ kind = 'all', orbit = 'all', q = '', sor
       }
       if (normalizedQ) {
         filtered = filtered.filter(
-          (s) =>
-            s.name.toLowerCase().includes(normalizedQ) ||
-            s.id.includes(normalizedQ) ||
-            s.operator.toLowerCase().includes(normalizedQ),
+          (s) => s.name.toLowerCase().includes(normalizedQ) || s.id.includes(normalizedQ) || s.operator.toLowerCase().includes(normalizedQ),
         )
       }
       if (sort === 'alt_desc') {

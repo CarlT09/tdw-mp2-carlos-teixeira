@@ -12,7 +12,15 @@ export function AlienArt() {
   return (
     <g transform="translate(0 -8)">
       {/* beam, with a satellite caught in it */}
-      <path d="M100 142 H140 L186 230 H54Z" fill={FOIL} fillOpacity={0.3} stroke={INK} strokeWidth={1.6} strokeDasharray="5 4" strokeLinejoin="round" />
+      <path
+        d="M100 142 H140 L186 230 H54Z"
+        fill={FOIL}
+        fillOpacity={0.3}
+        stroke={INK}
+        strokeWidth={1.6}
+        strokeDasharray="5 4"
+        strokeLinejoin="round"
+      />
       <g transform="translate(120 192) rotate(-24) scale(0.62)">
         <rect x={-58} y={-10} width={32} height={20} fill={PANEL} stroke={INK} strokeWidth={SW} />
         <rect x={26} y={-10} width={32} height={20} fill={PANEL} stroke={INK} strokeWidth={SW} />
@@ -61,7 +69,12 @@ export function AlienArt() {
 
 export default function AlienCraft({ className = '' }) {
   return (
-    <svg viewBox="0 0 240 240" className={className} role="img" aria-label="Illustration of an alien flying saucer holding a small satellite in its beam">
+    <svg
+      viewBox="0 0 240 240"
+      className={className}
+      role="img"
+      aria-label="Illustration of an alien flying saucer holding a small satellite in its beam"
+    >
       <AlienArt />
     </svg>
   )

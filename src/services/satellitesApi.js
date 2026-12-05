@@ -33,9 +33,7 @@ function calcOrbitMetrics(meanMotion) {
   const alt = Math.max(160, Math.round(semiMajorAxis - EARTH_RADIUS_KM))
 
   const periodLabel =
-    periodMin >= 120
-      ? `${Math.floor(periodMin / 60)} h ${Math.round(periodMin % 60)} min`
-      : `${Math.round(periodMin)} min`
+    periodMin >= 120 ? `${Math.floor(periodMin / 60)} h ${Math.round(periodMin % 60)} min` : `${Math.round(periodMin)} min`
 
   let orbitZone = 'LEO'
   if (alt >= 34000 && alt <= 37500) orbitZone = 'GEO'
@@ -49,12 +47,14 @@ function inferKind(name = '', alt = 500, forcedKind = null) {
   if (forcedKind && forcedKind !== 'all') return forcedKind
   const n = name.toUpperCase()
   if (n.includes('ISS') || n.includes('CSS') || n.includes('TIANGONG') || n.includes('ZARYA')) return 'station'
-  if (n.includes('GPS') || n.includes('GALILEO') || n.includes('GLONASS') || n.includes('BEIDOU') || n.includes('NAVSTAR')) return 'navigation'
+  if (n.includes('GPS') || n.includes('GALILEO') || n.includes('GLONASS') || n.includes('BEIDOU') || n.includes('NAVSTAR'))
+    return 'navigation'
   if (n.includes('NOAA') || n.includes('GOES') || n.includes('METEOSAT') || n.includes('METEOR') || n.includes('FENGYUN')) return 'weather'
   if (n.includes('STARLINK') || n.includes('ONEWEB') || n.includes('IRIDIUM')) return 'broadband'
   if (n.includes('CUBESAT') || n.includes('DOVE') || n.includes('FLOCK') || n.includes('LEMUR')) return 'cubesat'
   if (n.includes('HUBBLE') || n.includes('HST') || n.includes('CHANDRA') || n.includes('SWIFT') || n.includes('FERMI')) return 'science'
-  if (n.includes('SENTINEL') || n.includes('LANDSAT') || n.includes('TERRA') || n.includes('AQUA') || n.includes('SPOT')) return 'observation'
+  if (n.includes('SENTINEL') || n.includes('LANDSAT') || n.includes('TERRA') || n.includes('AQUA') || n.includes('SPOT'))
+    return 'observation'
   if (alt >= 34000) return 'comms'
   return 'observation'
 }

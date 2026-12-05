@@ -30,12 +30,12 @@ export default function AtlasAlert({ title, message, onClose, duration = 2000 })
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center px-4">
-       <div
-            role="alert"
-            className={`pointer-events-auto flex w-full max-w-[480px] items-start justify-between gap-4 border border-ink border-l-4 border-l-vermilion bg-cream p-5 text-ink shadow-[6px_6px_0_0_#E8512B] ${
-            leaving ? 'drop-out' : 'drop'
-            }`}
-            >
+      <div
+        role="alert"
+        className={`pointer-events-auto flex w-full max-w-[480px] items-start justify-between gap-4 border border-ink border-l-4 border-l-vermilion bg-cream p-5 text-ink shadow-[6px_6px_0_0_#E8512B] ${
+          leaving ? 'drop-out' : 'drop'
+        }`}
+      >
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-vermilion">Notice · Missing item</div>
           <h2 className="mt-1 font-display text-[26px] leading-tight">{title}</h2>

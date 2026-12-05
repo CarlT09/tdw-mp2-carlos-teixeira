@@ -40,7 +40,7 @@ export default function Catalogue({
     setSearchParams(next, { replace: true })
   }
 
- const [visible, setVisible] = useState(batch)
+  const [visible, setVisible] = useState(batch)
   const [showTop, setShowTop] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [edges, setEdges] = useState({ start: true, end: false })
@@ -361,53 +361,49 @@ export default function Catalogue({
             <div className="w-px shrink-0" aria-hidden />
           </div>
           <div className="flex items-center gap-5 px-[var(--gutter)] pb-2 pt-2">
-          <div className="font-mono text-[12px] tabular-nums tracking-[0.12em]">
-            <span ref={counterEl}>01</span>
-            <span className="opacity-50"> / {pad(totalCount)}</span>
-          </div>
-          <div
-            ref={track}
-            role="slider"
-            tabIndex={0}
-            aria-label="Catalogue scroll position"
-            aria-valuemin={1}
-            aria-valuemax={totalCount}
-            aria-valuenow={1}
-            onPointerDown={(e) => {
-              if (e.button !== 0) return
-              scrubbing.current = true
-              e.currentTarget.setPointerCapture(e.pointerId)
-              scrubTo(e.clientX)
-            }}
-            onPointerMove={(e) => {
-              if (scrubbing.current) scrubTo(e.clientX)
-            }}
-            onPointerUp={(e) => {
-              if (!scrubbing.current) return
-              scrubbing.current = false
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
-            }}
-            onPointerCancel={() => {
-              scrubbing.current = false
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') step(1)
-              if (e.key === 'ArrowLeft') step(-1)
-            }}
-            className="group relative flex-1 cursor-pointer select-none py-3"
-          >
+            <div className="font-mono text-[12px] tabular-nums tracking-[0.12em]">
+              <span ref={counterEl}>01</span>
+              <span className="opacity-50"> / {pad(totalCount)}</span>
+            </div>
             <div
-              className="relative h-[3px] w-full transition-[height] group-hover:h-[5px]"
-              style={{ background: 'color-mix(in srgb, currentColor 18%, transparent)' }}
+              ref={track}
+              role="slider"
+              tabIndex={0}
+              aria-label="Catalogue scroll position"
+              aria-valuemin={1}
+              aria-valuemax={totalCount}
+              aria-valuenow={1}
+              onPointerDown={(e) => {
+                if (e.button !== 0) return
+                scrubbing.current = true
+                e.currentTarget.setPointerCapture(e.pointerId)
+                scrubTo(e.clientX)
+              }}
+              onPointerMove={(e) => {
+                if (scrubbing.current) scrubTo(e.clientX)
+              }}
+              onPointerUp={(e) => {
+                if (!scrubbing.current) return
+                scrubbing.current = false
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+              }}
+              onPointerCancel={() => {
+                scrubbing.current = false
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight') step(1)
+                if (e.key === 'ArrowLeft') step(-1)
+              }}
+              className="group relative flex-1 cursor-pointer select-none py-3"
             >
               <div
-                ref={thumbEl}
-                className="absolute top-0 h-full bg-vermilion"
-                style={{ width: '25%', left: '0%' }}
-              />
+                className="relative h-[3px] w-full transition-[height] group-hover:h-[5px]"
+                style={{ background: 'color-mix(in srgb, currentColor 18%, transparent)' }}
+              >
+                <div ref={thumbEl} className="absolute top-0 h-full bg-vermilion" style={{ width: '25%', left: '0%' }} />
+              </div>
             </div>
           </div>
-        </div>
         </div>
       ) : (
         <div className="px-[var(--gutter)] pb-6 pt-8" key="v">
@@ -416,7 +412,10 @@ export default function Catalogue({
               <Reveal key={it.id}>{card(it, i)}</Reveal>
             ))}
           </div>
-          <div ref={sentinel} className="mt-12 flex h-10 items-center justify-center font-mono text-[11px] uppercase tracking-[0.2em] opacity-60">
+          <div
+            ref={sentinel}
+            className="mt-12 flex h-10 items-center justify-center font-mono text-[11px] uppercase tracking-[0.2em] opacity-60"
+          >
             {canLoadMore || isLoadingMore
               ? `Loading more ${noun} (${pad(shown.length)} / ${pad(totalCount)})…`
               : `End of the catalogue · ${pad(totalCount)} ${noun}`}

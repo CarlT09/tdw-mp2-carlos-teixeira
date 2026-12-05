@@ -1,0 +1,165 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  build:
+    needs: [lint, format, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=tdw-mp2-carlos-teixeira --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  preview:
+    needs: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.upload.outputs.url }}
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+      - id: upload
+        shell: bash
+        run: |
+          npx wrangler pages deploy dist --project-name=tdw-mp2-carlos-teixeira --branch="${{ github.head_ref }}" | tee upload.log
+          URL=$(grep -i -o 'https://[^ ]*pages\.dev' upload.log | head -n 1 || true)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - if: steps.upload.outputs.url != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: "Preview: ${{ steps.upload.outputs.url }}",
+            });
+
+  lighthouse:
+    needs: preview
+    if: github.event_name == 'pull_request' && needs.preview.outputs.url != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Wait for preview URL to be reachable
+        shell: bash
+        run: |
+          for i in {1..12}; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${{ needs.preview.outputs.url }}" || true)
+            if [ "$STATUS" = "200" ]; then break; fi
+            sleep 5
+          done
+
+      - name: Audit Preview with Lighthouse CI
+        id: lhci
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: ${{ needs.preview.outputs.url }}
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+
+      - name: Comment Lighthouse score & link on PR
+        uses: actions/github-script@v7
+        env:
+          LINKS_JSON: ${{ steps.lhci.outputs.links }}
+          MANIFEST_JSON: ${{ steps.lhci.outputs.manifest }}
+        with:
+          script: |
+            const links = JSON.parse(process.env.LINKS_JSON || '{}');
+            const manifest = JSON.parse(process.env.MANIFEST_JSON || '[]');
+            let body = '### Lighthouse CI Report\n\n| URL | Perf | A11y | Best Practices | SEO | Report |\n|---|---:|---:|---:|---:|---|\n';
+            for (const item of manifest) {
+              const s = item.summary || {};
+              const reportUrl = links[item.url];
+              const linkCell = reportUrl ? `[Open report](${reportUrl})` : 'See workflow artifact';
+              body += `| ${item.url} | ${Math.round((s.performance ?? 0) * 100)} | ${Math.round((s.accessibility ?? 0) * 100)} | ${Math.round((s['best-practices'] ?? 0) * 100)} | ${Math.round((s.seo ?? 0) * 100)} | ${linkCell} |\n`;
+            }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });

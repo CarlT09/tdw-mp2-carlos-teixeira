@@ -14,9 +14,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
-  const from = location.state?.from
-    ? `${location.state.from.pathname}${location.state.from.search || ''}`
-    : '/saved'
+  const from = location.state?.from ? `${location.state.from.pathname}${location.state.from.search || ''}` : '/saved'
 
   if (user) {
     return <Navigate to={from} replace />

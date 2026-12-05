@@ -27,27 +27,47 @@ export default function Hero() {
           What&rsquo;s{' '}
           <span className="relative inline-block italic text-vermilion">
             up
-            <svg aria-hidden className="absolute -bottom-[0.02em] left-0 w-full" viewBox="0 0 100 12" preserveAspectRatio="none" height="12">
-              <path d="M2 8 Q 50 -2 98 8" fill="none" stroke="#0F1B3D" strokeWidth="1.5" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
+            <svg
+              aria-hidden
+              className="absolute -bottom-[0.02em] left-0 w-full"
+              viewBox="0 0 100 12"
+              preserveAspectRatio="none"
+              height="12"
+            >
+              <path
+                d="M2 8 Q 50 -2 98 8"
+                fill="none"
+                stroke="#0F1B3D"
+                strokeWidth="1.5"
+                strokeDasharray="3 4"
+                vectorEffect="non-scaling-stroke"
+              />
             </svg>
           </span>{' '}
           there?
         </h1>
         <p className="pop mt-7 max-w-[640px] text-[clamp(16px,1.35vw,20px)] leading-[1.6] text-ink/80" style={{ animationDelay: '.3s' }}>
           <span className="bg-paper box-decoration-clone px-1.5">
-            Thousands of machines are circling above your head right now.<br /> This is an atlas of what they are, and where they fly.
+            Thousands of machines are circling above your head right now.
+            <br /> This is an atlas of what they are, and where they fly.
           </span>
         </p>
       </div>
 
       {/* side figures */}
-      <div className="pop absolute left-[var(--gutter)] bottom-10 z-10 hidden w-[200px] bg-paper/90 lg:block" style={{ animationDelay: '.6s' }}>
+      <div
+        className="pop absolute left-[var(--gutter)] bottom-10 z-10 hidden w-[200px] bg-paper/90 lg:block"
+        style={{ animationDelay: '.6s' }}
+      >
         <div className="font-display text-[56px] leading-none">10,000+</div>
         <div className="mt-2 border-t border-ink pt-2 font-mono text-[11px] uppercase leading-snug tracking-[0.14em] text-ink/70">
           working satellites orbiting right now
         </div>
       </div>
-      <div className="pop absolute right-[var(--gutter)] bottom-10 z-10 hidden w-[200px] bg-paper/90 text-right lg:block" style={{ animationDelay: '.7s' }}>
+      <div
+        className="pop absolute right-[var(--gutter)] bottom-10 z-10 hidden w-[200px] bg-paper/90 text-right lg:block"
+        style={{ animationDelay: '.7s' }}
+      >
         <div className="font-display text-[56px] leading-none">
           <span className="whitespace-nowrap">
             27,000 <span className="text-[26px]">km/h</span>

@@ -88,10 +88,7 @@ function SelectField({ label, value, options, onChange }) {
   )
 }
 
-const FAMILY_OPTIONS = [
-  { value: 'all', label: 'All featured' },
-  ...TYPES.map((t) => ({ value: t.id, label: t.name })),
-]
+const FAMILY_OPTIONS = [{ value: 'all', label: 'All featured' }, ...TYPES.map((t) => ({ value: t.id, label: t.name }))]
 
 const ORBIT_OPTIONS = [
   { value: 'all', label: 'All orbits' },

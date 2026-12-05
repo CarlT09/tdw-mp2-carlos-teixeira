@@ -68,16 +68,7 @@ export default function ActivePage() {
   }, [filtersOpen])
   const { filters, setFilter, resetFilters, hasActiveFilters } = useSatelliteFilters()
 
-  const {
-    data,
-    isPending,
-    isError,
-    error,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useInfiniteSatellites({
+  const { data, isPending, isError, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteSatellites({
     kind: filters.type,
     orbit: filters.orbit,
     q: filters.q,
@@ -87,12 +78,9 @@ export default function ActivePage() {
   const items = data ? data.pages.flatMap((p) => p.items) : []
   const total = data?.pages[0]?.total ?? 0
   const filterKey = `${filters.type}:${filters.orbit}:${filters.sort}:${filters.q}`
-  const activeCount = [
-    filters.type !== 'all',
-    filters.orbit !== 'all',
-    filters.sort !== 'default',
-    filters.q.trim() !== '',
-  ].filter(Boolean).length
+  const activeCount = [filters.type !== 'all', filters.orbit !== 'all', filters.sort !== 'default', filters.q.trim() !== ''].filter(
+    Boolean,
+  ).length
 
   useEffect(() => {
     if (!id || state?.fromList || scrolledFor.current === id || items.length === 0) return
@@ -116,9 +104,7 @@ export default function ActivePage() {
       aria-expanded={filtersOpen}
       aria-label="Toggle filters"
       className={`flex h-10 items-center gap-2 border px-3.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
-        filtersOpen
-          ? 'border-paper bg-paper text-ink'
-          : 'border-paper/55 text-paper/80 hover:border-paper hover:text-paper'
+        filtersOpen ? 'border-paper bg-paper text-ink' : 'border-paper/55 text-paper/80 hover:border-paper hover:text-paper'
       }`}
     >
       <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden>
@@ -169,12 +155,7 @@ export default function ActivePage() {
             }`}
           >
             <div className={drawerSettled ? 'overflow-visible' : 'overflow-hidden'}>
-              <SatelliteControls
-                filters={filters}
-                setFilter={setFilter}
-                resetFilters={resetFilters}
-                hasActiveFilters={hasActiveFilters}
-              />
+              <SatelliteControls filters={filters} setFilter={setFilter} resetFilters={resetFilters} hasActiveFilters={hasActiveFilters} />
             </div>
           </div>
         }
@@ -182,12 +163,7 @@ export default function ActivePage() {
           isPending ? (
             <ActiveSkeletonGrid count={8} />
           ) : isError ? (
-            <ErrorState
-              dark
-              title="Could not load satellites"
-              message={error?.message}
-              onRetry={() => refetch()}
-            />
+            <ErrorState dark title="Could not load satellites" message={error?.message} onRetry={() => refetch()} />
           ) : items.length === 0 ? (
             <EmptyState
               dark

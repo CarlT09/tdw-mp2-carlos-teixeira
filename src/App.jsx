@@ -17,7 +17,7 @@ const TITLES = {
   types: '01 Types — Perigee',
   active: '02 Active satellites — Perigee',
   about: '03 About — Perigee',
-    login: 'Sign in — Perigee',
+  login: 'Sign in — Perigee',
   saved: '04 Saved — Perigee',
 }
 

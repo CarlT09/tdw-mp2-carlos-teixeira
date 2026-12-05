@@ -22,7 +22,9 @@ function Card({ t, i, to }) {
       </Plate>
       <div className="mt-3 border-t border-ink pt-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="font-display text-[clamp(30px,2.6vw,38px)] leading-[0.95] tracking-tight transition-colors group-hover:text-vermilion">{t.name}</h3>
+          <h3 className="font-display text-[clamp(30px,2.6vw,38px)] leading-[0.95] tracking-tight transition-colors group-hover:text-vermilion">
+            {t.name}
+          </h3>
         </div>
         <p className="mt-2 min-h-[42px] text-[14px] leading-snug text-ink/75">{t.short}</p>
         <dl className="mt-4 grid grid-cols-2 gap-x-4 border-t border-ink/25 pt-3 font-mono text-[11px] uppercase tracking-[0.1em]">

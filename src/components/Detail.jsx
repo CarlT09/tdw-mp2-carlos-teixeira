@@ -92,7 +92,11 @@ function TypeDetail({ t, search, onClose }) {
               <span className="opacity-60">{i + 1}</span>
               <span>
                 <span className="uppercase tracking-[0.1em]">{p.label}</span>
-                <span className={`block text-[11px] leading-snug opacity-0 transition-all ${hot === i ? 'max-h-20 opacity-80' : 'max-h-0'} overflow-hidden`}>{p.text}</span>
+                <span
+                  className={`block text-[11px] leading-snug opacity-0 transition-all ${hot === i ? 'max-h-20 opacity-80' : 'max-h-0'} overflow-hidden`}
+                >
+                  {p.text}
+                </span>
               </span>
             </li>
           ))}
@@ -118,7 +122,9 @@ function TypeDetail({ t, search, onClose }) {
 
           <div className="mt-8 grid items-center gap-6 border border-ink bg-cream/60 p-5 sm:grid-cols-[1fr_150px]">
             <div>
-              <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60">Where it flies · altitude, log scale (km)</div>
+              <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60">
+                Where it flies · altitude, log scale (km)
+              </div>
               <AltitudeLadder bands={t.bands} accent={t.tone === '#0F1B3D' ? '#E8512B' : t.tone} />
             </div>
             <OrbitDiagram alt={t.alt} incl={t.incl} className="mx-auto h-[150px] w-[150px]" />
@@ -134,7 +140,7 @@ function TypeDetail({ t, search, onClose }) {
             ))}
           </ol>
 
-        <h3 className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em]">See live examples</h3>
+          <h3 className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em]">See live examples</h3>
           <Link
             to={`/active?type=${t.id}`}
             className="group mt-3 flex w-full items-center justify-between border border-ink bg-ink px-5 py-4 text-left text-paper transition-colors hover:bg-vermilion"
@@ -211,22 +217,22 @@ function SatDetail({ s }) {
           <h2 className="mt-3 font-display text-[clamp(48px,6vw,84px)] leading-[0.92] tracking-[-0.025em]">{s.name}</h2>
           <div className="mt-3 font-mono text-[12px] uppercase tracking-[0.14em] text-ink/70">{s.operator}</div>
           <div className="mt-5">
-          <button
-            type="button"
-            onClick={() => {
-              if (!user) {
-                navigate('/login', { state: { from: location } })
-                return
-              }
-              toggleSaved(s)
-            }}
-            className={`border border-ink px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
-              saved ? 'bg-vermilion text-cream' : 'bg-cream text-ink hover:bg-ink hover:text-paper'
-            }`}
-          >
-            {!user ? 'Sign in to save +' : saved ? 'Saved in watchlist ✓' : 'Save to watchlist +'}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (!user) {
+                  navigate('/login', { state: { from: location } })
+                  return
+                }
+                toggleSaved(s)
+              }}
+              className={`border border-ink px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                saved ? 'bg-vermilion text-cream' : 'bg-cream text-ink hover:bg-ink hover:text-paper'
+              }`}
+            >
+              {!user ? 'Sign in to save +' : saved ? 'Saved in watchlist ✓' : 'Save to watchlist +'}
+            </button>
+          </div>
           <p className="mt-6 text-[16px] leading-[1.6] text-ink/85">{s.lede}</p>
 
           <dl className="mt-8 grid grid-cols-2 gap-x-6 sm:grid-cols-3">
@@ -239,7 +245,9 @@ function SatDetail({ s }) {
           </dl>
 
           <div className="mt-8 border border-ink bg-cream/60 p-5">
-            <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60">Where it flies · altitude, log scale (km)</div>
+            <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60">
+              Where it flies · altitude, log scale (km)
+            </div>
             <AltitudeLadder bands={[[ladderAlt * 0.97, ladderAlt * 1.03]]} accent={s.accent === '#F3B6A6' ? '#E8512B' : s.accent} />
           </div>
 
@@ -257,7 +265,9 @@ function SatDetail({ s }) {
               <SatelliteArt kind={t.id} className="absolute inset-0 h-full w-full p-1.5" />
             </Plate>
             <span>
-              <span className="block font-mono text-[10px] uppercase tracking-[0.16em] opacity-60">Type {t.no} · {t.orbit}</span>
+              <span className="block font-mono text-[10px] uppercase tracking-[0.16em] opacity-60">
+                Type {t.no} · {t.orbit}
+              </span>
               <span className="font-display text-[32px] leading-none">{t.name}</span>
             </span>
             <span className="pr-5 font-mono text-[11px] uppercase tracking-[0.14em]">Open type →</span>

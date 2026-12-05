@@ -22,9 +22,7 @@ function Panel({ x, y, w, h, cols = 4, rows = 2 }) {
   )
 }
 
-const L = (x1, y1, x2, y2, w = SW) => (
-  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} strokeWidth={w} strokeLinecap="round" />
-)
+const L = (x1, y1, x2, y2, w = SW) => <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} strokeWidth={w} strokeLinecap="round" />
 
 function Comms() {
   return (
@@ -175,7 +173,14 @@ function Broadband() {
       <polygon points="40,140 100,166 100,176 40,150" fill="#AEB8CF" stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
       <polygon points="100,166 190,126 190,136 100,176" fill="#8794B3" stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
       {slab(0, PAPER)}
-      <polygon points="58,140 130,110 168,127 96,157" fill="none" stroke={INK} strokeOpacity={0.35} strokeWidth={1.4} strokeDasharray="3 3" />
+      <polygon
+        points="58,140 130,110 168,127 96,157"
+        fill="none"
+        stroke={INK}
+        strokeOpacity={0.35}
+        strokeWidth={1.4}
+        strokeDasharray="3 3"
+      />
       <circle cx={113} cy={134} r={4.5} fill={FOIL} stroke={INK} strokeWidth={1.6} />
       <circle cx={100} cy={166} r={4} fill={RED} stroke={INK} strokeWidth={1.6} />
     </g>

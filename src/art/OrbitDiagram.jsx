@@ -21,15 +21,7 @@ function getOrbitObserver() {
  * Oblique orbit diagram: Earth, equator, tilted orbit ring and a moving satellite.
  * Orbit radius is on a log scale so LEO and GEO can share a frame.
  */
-export default function OrbitDiagram({
-  alt,
-  incl,
-  stroke = '#0F1B3D',
-  accent = '#E8512B',
-  earth = '#2A4BB5',
-  className = '',
-  speed = 1,
-}) {
+export default function OrbitDiagram({ alt, incl, stroke = '#0F1B3D', accent = '#E8512B', earth = '#2A4BB5', className = '', speed = 1 }) {
   const uid = useId().replace(/:/g, '')
   const svgRef = useRef(null)
 

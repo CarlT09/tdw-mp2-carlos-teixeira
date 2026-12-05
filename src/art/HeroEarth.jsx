@@ -38,7 +38,12 @@ export default function HeroEarth({ className = '', overlay = null, crewLabel = 
   const train = Array.from({ length: 11 }, (_, i) => 312 + i * 2.6)
 
   return (
-    <svg viewBox="0 0 1600 640" className={className} preserveAspectRatio="xMidYMax meet" aria-label="Flat illustration of Earth surrounded by orbiting satellites">
+    <svg
+      viewBox="0 0 1600 640"
+      className={className}
+      preserveAspectRatio="xMidYMax meet"
+      aria-label="Flat illustration of Earth surrounded by orbiting satellites"
+    >
       <defs>
         <clipPath id="earth-clip">
           <circle cx={CX} cy={CY} r={R} />
@@ -53,7 +58,17 @@ export default function HeroEarth({ className = '', overlay = null, crewLabel = 
         <MiniSat r={750} deg={322} s={0.9} />
       </g>
       <g className="spin-b" style={{ transformOrigin: `${CX}px ${CY}px` }}>
-        <circle cx={CX} cy={CY} r={665} fill="none" stroke={INK} strokeOpacity={0.5} strokeWidth={1.5} strokeDasharray="2 9" strokeLinecap="round" />
+        <circle
+          cx={CX}
+          cy={CY}
+          r={665}
+          fill="none"
+          stroke={INK}
+          strokeOpacity={0.5}
+          strokeWidth={1.5}
+          strokeDasharray="2 9"
+          strokeLinecap="round"
+        />
         <MiniSat r={665} deg={222} s={0.9} />
         <MiniSat r={665} deg={268} s={0.9} />
         <MiniSat r={665} deg={303} s={0.9} />
@@ -64,14 +79,35 @@ export default function HeroEarth({ className = '', overlay = null, crewLabel = 
         <MiniSat r={595} deg={256} s={0.85} />
         {train.map((d) => {
           const [x, y] = polar(595, d)
-          return <rect key={d} x={x - 3.5} y={y - 3.5} width={7} height={7} fill={RED} stroke={INK} strokeWidth={1.3} transform={`rotate(${d + 90} ${x} ${y})`} />
+          return (
+            <rect
+              key={d}
+              x={x - 3.5}
+              y={y - 3.5}
+              width={7}
+              height={7}
+              fill={RED}
+              stroke={INK}
+              strokeWidth={1.3}
+              transform={`rotate(${d + 90} ${x} ${y})`}
+            />
+          )
         })}
       </g>
 
       {/* Degree scale */}
       <g>
         {ticks.map((t) => (
-          <line key={t.deg} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={INK} strokeWidth={t.major ? 2 : 1.2} strokeOpacity={t.major ? 0.9 : 0.55} />
+          <line
+            key={t.deg}
+            x1={t.x1}
+            y1={t.y1}
+            x2={t.x2}
+            y2={t.y2}
+            stroke={INK}
+            strokeWidth={t.major ? 2 : 1.2}
+            strokeOpacity={t.major ? 0.9 : 0.55}
+          />
         ))}
       </g>
 
@@ -88,12 +124,27 @@ export default function HeroEarth({ className = '', overlay = null, crewLabel = 
           <line key={y} x1={0} y1={y} x2={1600} y2={y} stroke={PAPER} strokeOpacity={0.16} strokeWidth={1.5} />
         ))}
         {/* polar ice */}
-        <path d="M0 0H1600V352 C1400 340 1300 372 1200 358 S1000 336 900 352 S700 372 600 356 S400 340 300 360 S100 350 0 352Z" fill={PAPER} />
+        <path
+          d="M0 0H1600V352 C1400 340 1300 372 1200 358 S1000 336 900 352 S700 372 600 356 S400 340 300 360 S100 350 0 352Z"
+          fill={PAPER}
+        />
         {/* land */}
-        <path d="M720 380 C780 366 850 388 862 430 C880 470 826 500 846 540 C866 590 826 640 780 700 L640 700 C628 640 690 610 668 566 C646 520 596 500 616 460 C636 420 680 392 720 380Z" fill="#86B26F" />
-        <path d="M730 450 C770 440 810 466 800 500 C790 540 760 570 740 600 C720 560 700 520 706 490 C708 470 716 456 730 450Z" fill="#E9D27A" />
-        <path d="M420 480 C470 440 556 448 590 488 C612 528 574 570 544 612 C 520 650 470 664 440 640 C 410 590 404 520 420 480Z" fill="#86B26F" />
-        <path d="M960 410 C1020 380 1110 398 1140 448 C1170 498 1120 548 1080 568 C1040 588 1000 548 960 528 C930 498 930 440 960 410Z" fill="#86B26F" />
+        <path
+          d="M720 380 C780 366 850 388 862 430 C880 470 826 500 846 540 C866 590 826 640 780 700 L640 700 C628 640 690 610 668 566 C646 520 596 500 616 460 C636 420 680 392 720 380Z"
+          fill="#86B26F"
+        />
+        <path
+          d="M730 450 C770 440 810 466 800 500 C790 540 760 570 740 600 C720 560 700 520 706 490 C708 470 716 456 730 450Z"
+          fill="#E9D27A"
+        />
+        <path
+          d="M420 480 C470 440 556 448 590 488 C612 528 574 570 544 612 C 520 650 470 664 440 640 C 410 590 404 520 420 480Z"
+          fill="#86B26F"
+        />
+        <path
+          d="M960 410 C1020 380 1110 398 1140 448 C1170 498 1120 548 1080 568 C1040 588 1000 548 960 528 C930 498 930 440 960 410Z"
+          fill="#86B26F"
+        />
         <path d="M1010 470 C1050 450 1090 470 1088 500 C1070 530 1030 520 1010 470Z" fill="#E9D27A" />
         <ellipse cx={920} cy={386} rx={26} ry={12} fill="#86B26F" />
         <ellipse cx={1180} cy={560} rx={34} ry={14} fill="#86B26F" />
@@ -111,7 +162,12 @@ export default function HeroEarth({ className = '', overlay = null, crewLabel = 
           <path d="M300 520 q40 -16 90 0" />
         </g>
         {/* night side */}
-        <path fillRule="evenodd" fill={INK} fillOpacity={0.3} d={`M0 0H1600V700H0Z M ${CX - 120 - R} ${CY - 100} a ${R} ${R} 0 1 0 ${2 * R} 0 a ${R} ${R} 0 1 0 ${-2 * R} 0Z`} />
+        <path
+          fillRule="evenodd"
+          fill={INK}
+          fillOpacity={0.3}
+          d={`M0 0H1600V700H0Z M ${CX - 120 - R} ${CY - 100} a ${R} ${R} 0 1 0 ${2 * R} 0 a ${R} ${R} 0 1 0 ${-2 * R} 0Z`}
+        />
       </g>
       <circle cx={CX} cy={CY} r={R} fill="none" stroke={INK} strokeWidth={3} />
 
@@ -155,17 +211,36 @@ export default function HeroEarth({ className = '', overlay = null, crewLabel = 
       ].map(({ r, t, d }) => {
         const [x, y] = polar(r, 233)
         return (
-          <g key={t} fontFamily="DM Mono, monospace" fontSize={15} fill={INK} style={{ paintOrder: 'stroke' }} stroke="#F1E8D4" strokeWidth={8} strokeLinejoin="round">
+          <g
+            key={t}
+            fontFamily="DM Mono, monospace"
+            fontSize={15}
+            fill={INK}
+            style={{ paintOrder: 'stroke' }}
+            stroke="#F1E8D4"
+            strokeWidth={8}
+            strokeLinejoin="round"
+          >
             <circle cx={x} cy={y} r={5} fill={INK} stroke="#F1E8D4" strokeWidth={3} />
             <text x={x - 16} y={y + 5} textAnchor="end" letterSpacing={1.5}>
               <tspan fontWeight={500}>{t}</tspan>
-              <tspan dx={10} opacity={0.7}>{d}</tspan>
+              <tspan dx={10} opacity={0.7}>
+                {d}
+              </tspan>
             </text>
           </g>
         )
       })}
       {crewLabel && (
-        <g fontFamily="DM Mono, monospace" fontSize={15} fill={RED} style={{ paintOrder: 'stroke' }} stroke="#F1E8D4" strokeWidth={8} strokeLinejoin="round">
+        <g
+          fontFamily="DM Mono, monospace"
+          fontSize={15}
+          fill={RED}
+          style={{ paintOrder: 'stroke' }}
+          stroke="#F1E8D4"
+          strokeWidth={8}
+          strokeLinejoin="round"
+        >
           <text x={1525} y={430} textAnchor="end" letterSpacing={1.5}>
             {crewLabel}
           </text>
