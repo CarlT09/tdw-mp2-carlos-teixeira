@@ -7,6 +7,7 @@ import TypesPage from './pages/TypesPage'
 import ActivePage from './pages/ActivePage'
 import NotFoundPage from './pages/NotFoundPage'
 import AboutPage from './pages/AboutPage'
+import ErrorBoundary from './components/ErrorBoundary'
 
 const TITLES = {
   home: 'Perigee — An atlas of artificial satellites',
@@ -36,17 +37,19 @@ export default function App() {
     <div className="min-h-screen overflow-x-clip">
       <Header />
       <main key={section}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/types" element={<TypesPage />}>
-            <Route path=":id" element={<TypeModal />} />
-          </Route>
-          <Route path="/active" element={<ActivePage />}>
-            <Route path=":id" element={<SatModal />} />
-          </Route>
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/types" element={<TypesPage />}>
+              <Route path=":id" element={<TypeModal />} />
+            </Route>
+            <Route path="/active" element={<ActivePage />}>
+              <Route path=":id" element={<SatModal />} />
+            </Route>
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-paper/15 bg-ink px-[var(--gutter)] py-8 font-mono text-[11px] uppercase tracking-[0.16em] text-paper/60">
         <span>Perigee · An atlas of artificial satellites</span>

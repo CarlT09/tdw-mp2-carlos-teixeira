@@ -1,11 +1,13 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import Catalogue from '../components/Catalogue'
 import PageHead from '../components/PageHead'
+import { ActiveSkeletonGrid, EmptyState, ErrorState } from '../components/AtlasStates'
 import OrbitDiagram from '../art/OrbitDiagram'
-import { SATS, typeById } from '../data'
+import { typeById } from '../data'
+import { useSatelliteGroup } from '../hooks/useSatellites'
 
 function Card({ s, to }) {
-  const t = typeById(s.kind)
+  const t = typeById(s.kind) || typeById('observation')
   return (
     <Link
       to={to}
@@ -15,10 +17,12 @@ function Card({ s, to }) {
         <span className="opacity-60">{s.no}</span>
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full" style={{ background: s.accent }} />
-          Active
+          {s.orbitZone}
         </span>
       </div>
-      <h3 className="mt-5 min-h-[1.9em] font-display text-[clamp(32px,2.9vw,44px)] leading-[0.95] tracking-tight transition-colors group-hover:text-ochre">{s.name}</h3>
+      <h3 className="mt-5 min-h-[1.9em] font-display text-[clamp(28px,2.4vw,38px)] leading-[0.95] tracking-tight transition-colors group-hover:text-ochre">
+        {s.name}
+      </h3>
       <div className="relative mx-auto mb-6 mt-2 aspect-square w-[92%]">
         <OrbitDiagram alt={s.alt} incl={s.incl} stroke="#F1E8D4" accent={s.accent} earth="#2A4BB5" className="h-full w-full" />
       </div>
@@ -44,22 +48,53 @@ function Card({ s, to }) {
 
 export default function ActivePage() {
   const { search } = useLocation()
+  const { data = [], isPending, isError, error, refetch } = useSatelliteGroup('all')
+
+  const eyebrow = isPending
+    ? 'Live CelesTrak data · Loading…'
+    : isError
+      ? 'Live CelesTrak data · Offline'
+      : `In service today · ${data.length} tracked`
+
   return (
     <section className="min-h-screen bg-ink text-paper">
       <PageHead
         dark
         no="02"
-        eyebrow="In service today · 8 selected"
+        eyebrow={eyebrow}
         title={
           <>
             Active <em className="text-ochre">satellites</em>
           </>
         }
-        text="Eight working spacecraft, flying as you read this. Open one to see its orbit, and the family it belongs to."
+        text="Working spacecraft tracked in real time. Open any card to inspect its orbit, height, and satellite family."
       />
-      <Catalogue dark items={SATS} noun="satellites" card={(s) => <Card s={s} to={`/active/${s.id}${search}`} />} />
+
+      {isPending && <ActiveSkeletonGrid count={8} />}
+
+      {isError && (
+        <ErrorState
+          dark
+          title="Could not load satellites"
+          message={error?.message}
+          onRetry={() => refetch()}
+        />
+      )}
+
+      {!isPending && !isError && data.length === 0 && (
+        <EmptyState
+          dark
+          title="No satellites returned"
+          message="The live catalogue did not return any spacecraft right now."
+        />
+      )}
+
+      {!isPending && !isError && data.length > 0 && (
+        <Catalogue dark items={data} noun="satellites" batch={12} card={(s) => <Card s={s} to={`/active/${s.id}${search}`} />} />
+      )}
+
       <p className="mt-10 px-[var(--gutter)] pb-14 font-mono text-[11px] uppercase tracking-[0.14em] opacity-50">
-        Orbit drawings are schematic and not to scale. Figures rounded.
+        Live orbital data from CelesTrak. Orbit drawings are schematic and not to scale.
       </p>
       <Outlet />
     </section>

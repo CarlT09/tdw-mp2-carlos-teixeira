@@ -3,7 +3,9 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Plate from '../art/Plate'
 import SatelliteArt, { PARTS } from '../art/SatelliteArt'
 import OrbitDiagram, { AltitudeLadder } from '../art/OrbitDiagram'
-import { SATS, TYPES, typeById } from '../data'
+import { TYPES, typeById } from '../data'
+import { useSatelliteDetail } from '../hooks/useSatellites'
+import { ErrorState, ModalSkeleton } from './AtlasStates'
 import AtlasAlert from './AtlasAlert'
 
 function Shell({ onClose, children, label }) {
@@ -48,7 +50,6 @@ const Stat = ({ k, v }) => (
 function TypeDetail({ t, search, onClose }) {
   const [hot, setHot] = useState(null)
   const parts = PARTS[t.id]
-  const flying = SATS.filter((s) => s.kind === t.id)
   const idx = TYPES.findIndex((x) => x.id === t.id)
   const next = TYPES[(idx + 1) % TYPES.length]
   return (
@@ -132,28 +133,19 @@ function TypeDetail({ t, search, onClose }) {
             ))}
           </ol>
 
-          {flying.length > 0 && (
-            <>
-              <h3 className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em]">Flying now</h3>
-              <div className="mt-3">
-                {flying.map((s) => (
-                  <Link
-                    key={s.id}
-                    to={`/active/${s.id}`}
-                    className="group flex w-full items-center justify-between border-y border-ink bg-ink px-5 py-4 text-left text-paper transition-colors hover:bg-vermilion"
-                  >
-                    <span>
-                      <span className="block font-mono text-[10px] uppercase tracking-[0.16em] opacity-60">{s.no} · {s.operator}</span>
-                      <span className="font-display text-[32px] leading-none">{s.name}</span>
-                    </span>
-                    <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden className="transition-transform group-hover:translate-x-1">
-                      <path d="M0 7H20M14 1l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                    </svg>
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
+        <h3 className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em]">See live examples</h3>
+          <Link
+            to={`/active?type=${t.id}`}
+            className="group mt-3 flex w-full items-center justify-between border border-ink bg-ink px-5 py-4 text-left text-paper transition-colors hover:bg-vermilion"
+          >
+            <span>
+              <span className="block font-mono text-[10px] uppercase tracking-[0.16em] opacity-60">Live CelesTrak catalogue</span>
+              <span className="font-display text-[28px] leading-none">Browse {t.name} satellites</span>
+            </span>
+            <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden className="transition-transform group-hover:translate-x-1">
+              <path d="M0 7H20M14 1l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+          </Link>
 
           <Link
             to={`/types/${next.id}${search}`}
@@ -168,10 +160,12 @@ function TypeDetail({ t, search, onClose }) {
   )
 }
 
-function SatDetail({ s, onClose }) {
-  const t = typeById(s.kind)
+function SatDetail({ s }) {
+  const t = typeById(s.kind) || typeById('observation')
+  const ladderAlt = Math.min(s.alt, 39000)
+
   return (
-    <Shell onClose={onClose} label={s.name}>
+    <>
       <Plate tone={t.tone} dark={t.dark} className="flex min-h-[520px] flex-col border-b border-ink md:border-b-0 md:border-r">
         <div className="relative z-10 flex items-start justify-between px-7 pt-6 font-mono text-[11px] uppercase tracking-[0.18em]">
           <span>{s.no} · Specimen</span>
@@ -207,7 +201,7 @@ function SatDetail({ s, onClose }) {
         <div className="px-7 pb-10 pt-16 md:px-10">
           <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/60">
             <span className="h-2 w-2 rounded-full bg-teal" />
-            Active · since {s.launched}
+            Tracked live · launched {s.launched}
           </div>
           <h2 className="mt-3 font-display text-[clamp(48px,6vw,84px)] leading-[0.92] tracking-[-0.025em]">{s.name}</h2>
           <div className="mt-3 font-mono text-[12px] uppercase tracking-[0.14em] text-ink/70">{s.operator}</div>
@@ -218,13 +212,13 @@ function SatDetail({ s, onClose }) {
             <Stat k="Lap time" v={s.period} />
             <Stat k="Tilt" v={s.inclLabel} />
             <Stat k="Launched" v={s.launched} />
-            <Stat k="Mass" v={s.mass} />
-            <Stat k="Orbit" v={t.orbit.split(' ')[0]} />
+            <Stat k="NORAD ID" v={`#${s.id}`} />
+            <Stat k="Orbit" v={s.orbitZone} />
           </dl>
 
           <div className="mt-8 border border-ink bg-cream/60 p-5">
             <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60">Where it flies · altitude, log scale (km)</div>
-            <AltitudeLadder bands={[[s.alt * 0.97, s.alt * 1.03]]} accent={s.accent === '#F3B6A6' ? '#E8512B' : s.accent} />
+            <AltitudeLadder bands={[[ladderAlt * 0.97, ladderAlt * 1.03]]} accent={s.accent === '#F3B6A6' ? '#E8512B' : s.accent} />
           </div>
 
           <div className="mt-8 flex gap-4 border-l-2 border-vermilion bg-vermilion/10 p-4 text-[15px] leading-snug">
@@ -248,7 +242,7 @@ function SatDetail({ s, onClose }) {
           </Link>
         </div>
       </div>
-    </Shell>
+    </>
   )
 }
 
@@ -276,16 +270,34 @@ export function SatModal() {
   const { search } = useLocation()
   const navigate = useNavigate()
   const close = () => navigate(`/active${search}`)
-  const s = SATS.find((x) => x.id === id)
-  if (!s) {
+
+  const isValidId = /^\d+$/.test(String(id))
+  const { data: s, isPending, isError, error, refetch } = useSatelliteDetail(isValidId ? id : null)
+
+  if (!isValidId || (!isPending && !isError && !s)) {
     return (
       <AtlasAlert
         key={id}
         title="Active satellite not found"
-        message={`There is no active satellite with ID "${id}" in this catalogue.`}
+        message={`There is no active satellite with NORAD ID "${id}".`}
         onClose={() => navigate(`/active${search}`, { replace: true })}
       />
     )
   }
-  return <SatDetail key={s.id} s={s} onClose={close} />
+
+  const label = isPending ? 'Loading satellite' : isError ? 'Error loading satellite' : s.name
+
+  return (
+    <Shell onClose={close} label={label}>
+      {isPending ? (
+        <ModalSkeleton />
+      ) : isError ? (
+        <div className="col-span-full flex items-center justify-center p-6">
+          <ErrorState title="Could not load satellite" message={error?.message} onRetry={() => refetch()} />
+        </div>
+      ) : (
+        <SatDetail key={s.id} s={s} />
+      )}
+    </Shell>
+  )
 }
