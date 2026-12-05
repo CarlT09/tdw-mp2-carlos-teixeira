@@ -1,16 +1,19 @@
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { memo, useEffect, useRef } from 'react'
+import { Link, Outlet, useLocation, useParams } from 'react-router-dom'
 import Catalogue from '../components/Catalogue'
 import PageHead from '../components/PageHead'
 import { ActiveSkeletonGrid, EmptyState, ErrorState } from '../components/AtlasStates'
 import OrbitDiagram from '../art/OrbitDiagram'
 import { typeById } from '../data'
-import { useSatelliteGroup } from '../hooks/useSatellites'
+import { useInfiniteSatellites } from '../hooks/useSatellites'
 
-function Card({ s, to }) {
+const Card = memo(function Card({ s, to }) {
   const t = typeById(s.kind) || typeById('observation')
   return (
     <Link
       to={to}
+      state={{ fromList: true }}
+      data-card-id={s.id}
       className="group relative flex w-full flex-1 flex-col border border-paper/30 bg-ink-2 p-5 text-left text-paper transition-colors hover:border-paper"
     >
       <div className="flex items-start justify-between font-mono text-[11px] uppercase tracking-[0.16em]">
@@ -44,17 +47,41 @@ function Card({ s, to }) {
       </div>
     </Link>
   )
-}
+})
 
 export default function ActivePage() {
-  const { search } = useLocation()
-  const { data = [], isPending, isError, error, refetch } = useSatelliteGroup('all')
+  const { id } = useParams()
+  const { search, state } = useLocation()
+  const scrolledFor = useRef(null)
+
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteSatellites({ kind: 'all' })
+
+  const items = data ? data.pages.flatMap((p) => p.items) : []
+  const total = data?.pages[0]?.total ?? 0
+
+  useEffect(() => {
+    if (!id || state?.fromList || scrolledFor.current === id || items.length === 0) return
+    const el = document.querySelector(`[data-card-id="${CSS.escape(id)}"]`)
+    if (el) {
+      scrolledFor.current = id
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+    }
+  }, [id, state, items.length])
 
   const eyebrow = isPending
     ? 'Live CelesTrak data · Loading…'
     : isError
       ? 'Live CelesTrak data · Offline'
-      : `In service today · ${data.length} tracked`
+      : `In service today · ${total} tracked`
 
   return (
     <section className="min-h-screen bg-ink text-paper">
@@ -81,7 +108,7 @@ export default function ActivePage() {
         />
       )}
 
-      {!isPending && !isError && data.length === 0 && (
+      {!isPending && !isError && items.length === 0 && (
         <EmptyState
           dark
           title="No satellites returned"
@@ -89,8 +116,18 @@ export default function ActivePage() {
         />
       )}
 
-      {!isPending && !isError && data.length > 0 && (
-        <Catalogue dark items={data} noun="satellites" batch={12} card={(s) => <Card s={s} to={`/active/${s.id}${search}`} />} />
+      {!isPending && !isError && items.length > 0 && (
+        <Catalogue
+          dark
+          items={items}
+          total={total}
+          noun="satellites"
+          batch={12}
+          hasMore={Boolean(hasNextPage)}
+          isLoadingMore={isFetchingNextPage}
+          onLoadMore={() => fetchNextPage()}
+          card={(s) => <Card s={s} to={`/active/${s.id}${search}`} />}
+        />
       )}
 
       <p className="mt-10 px-[var(--gutter)] pb-14 font-mono text-[11px] uppercase tracking-[0.14em] opacity-50">

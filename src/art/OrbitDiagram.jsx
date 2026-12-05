@@ -1,4 +1,21 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
+
+let orbitIo = null
+function getOrbitObserver() {
+  if (!orbitIo && typeof IntersectionObserver !== 'undefined') {
+    orbitIo = new IntersectionObserver(
+      (entries) => {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        entries.forEach((e) => {
+          if (reduced || !e.isIntersecting) e.target.pauseAnimations?.()
+          else e.target.unpauseAnimations?.()
+        })
+      },
+      { threshold: 0 },
+    )
+  }
+  return orbitIo
+}
 
 /**
  * Oblique orbit diagram: Earth, equator, tilted orbit ring and a moving satellite.
@@ -14,6 +31,17 @@ export default function OrbitDiagram({
   speed = 1,
 }) {
   const uid = useId().replace(/:/g, '')
+  const svgRef = useRef(null)
+
+  useEffect(() => {
+    const el = svgRef.current
+    const io = getOrbitObserver()
+    if (!el || !io) return
+    el.pauseAnimations?.()
+    io.observe(el)
+    return () => io.unobserve(el)
+  }, [])
+
   const R = 30
   const r = R * (1.22 + (1.0 * Math.log10(Math.max(alt, 200) / 200)) / Math.log10(200))
   const ry = r * 0.27

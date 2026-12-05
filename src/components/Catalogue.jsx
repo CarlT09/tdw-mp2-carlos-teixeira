@@ -12,10 +12,20 @@ const pad = (n) => String(n).padStart(2, '0')
 
 /**
  * Shared catalogue engine.
- * Carousel: 4-up horizontal strip, arrows, drag with inertia, progress bar.
+ * Carousel: 4-up horizontal strip, arrows, drag with inertia, scrubbable progress bar.
  * Index: the same cards in a vertical grid (4 per row on desktop), loaded in batches while scrolling.
  */
-export default function Catalogue({ items, dark = false, card, noun = 'plates', batch = 8 }) {
+export default function Catalogue({
+  items,
+  total,
+  dark = false,
+  card,
+  noun = 'plates',
+  batch = 8,
+  hasMore = false,
+  isLoadingMore = false,
+  onLoadMore = null,
+}) {
   const [searchParams, setSearchParams] = useSearchParams()
   const mode = searchParams.get('view') === 'index' ? 'v' : 'h'
   const setMode = (m) => {
@@ -24,26 +34,67 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
     else next.delete('view')
     setSearchParams(next, { replace: true })
   }
-  const [visible, setVisible] = useState(batch)
+
+ const [visible, setVisible] = useState(batch)
   const [showTop, setShowTop] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [edges, setEdges] = useState({ start: true, end: false })
   const scroller = useRef(null)
   const grid = useRef(null)
   const sentinel = useRef(null)
-  const [p, setP] = useState({ progress: 0, thumb: 0.3, index: 1 })
+  const track = useRef(null)
+  const thumbEl = useRef(null)
+  const counterEl = useRef(null)
+  const scrubbing = useRef(false)
+  const scrubTarget = useRef(null)
 
-  /* ---------- carousel progress ---------- */
+  const externalPaging = typeof onLoadMore === 'function'
+  const totalCount = total ?? items.length
+  const shown = externalPaging ? items : items.slice(0, visible)
+  const canLoadMore = externalPaging ? hasMore : visible < items.length
+
+  const getTrackMetrics = useCallback(
+    (el) => {
+      const first = el.firstElementChild
+      const stepWidth = first ? first.getBoundingClientRect().width + 24 : el.clientWidth / 4
+      const remaining = Math.max(0, totalCount - shown.length)
+      const fullWidth = el.scrollWidth + remaining * stepWidth
+      const fullMax = Math.max(0, fullWidth - el.clientWidth)
+      return { fullWidth, fullMax }
+    },
+    [totalCount, shown.length],
+  )
+
+  /* ---------- carousel progress + horizontal batch load (zero React re-renders while dragging) ---------- */
   const update = useCallback(() => {
     const el = scroller.current
     if (!el) return
+    const { fullWidth, fullMax } = getTrackMetrics(el)
     const max = el.scrollWidth - el.clientWidth
-    const progress = max > 0 ? Math.min(1, Math.max(0, el.scrollLeft / max)) : 0
-    setP({
-      progress,
-      thumb: Math.min(1, el.clientWidth / el.scrollWidth),
-      index: Math.round(progress * (items.length - 1)) + 1,
-    })
-  }, [items.length])
+    const progress = fullMax > 0 ? Math.min(1, Math.max(0, el.scrollLeft / fullMax)) : 0
+    const thumb = Math.max(0.06, Math.min(1, el.clientWidth / fullWidth))
+    const index = Math.min(totalCount, Math.round(progress * Math.max(0, totalCount - 1)) + 1)
+
+    if (thumbEl.current) {
+      thumbEl.current.style.width = thumb * 100 + '%'
+      thumbEl.current.style.left = progress * (1 - thumb) * 100 + '%'
+    }
+    if (counterEl.current) {
+      counterEl.current.textContent = pad(index)
+    }
+    if (track.current) {
+      track.current.setAttribute('aria-valuenow', String(index))
+    }
+
+    const start = progress < 0.01
+    const end = progress > 0.99 && !canLoadMore
+    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
+
+    if (mode === 'h' && max - el.scrollLeft < 450 && canLoadMore && !isLoadingMore) {
+      if (externalPaging) onLoadMore()
+      else setVisible((v) => Math.min(items.length, v + batch))
+    }
+  }, [getTrackMetrics, totalCount, mode, canLoadMore, isLoadingMore, externalPaging, onLoadMore, items.length, batch])
 
   useEffect(() => {
     update()
@@ -51,21 +102,51 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
     return () => window.removeEventListener('resize', update)
   }, [update, mode])
 
+  /* ---------- keep advancing if user scrubbed past currently loaded cards ---------- */
+  useEffect(() => {
+    const el = scroller.current
+    if (mode !== 'h' || !el || scrubTarget.current === null) return
+    const max = el.scrollWidth - el.clientWidth
+    el.scrollLeft = Math.min(scrubTarget.current, max)
+    if (max >= scrubTarget.current || !canLoadMore) {
+      scrubTarget.current = null
+    }
+  }, [mode, shown.length, canLoadMore])
+
   const drag = useRef({ down: false, moved: false, suppress: false, x: 0, left: 0, lastX: 0, lastT: 0, v: 0, raf: 0 })
 
   const step = (dir) => {
     const el = scroller.current
     if (!el) return
+    scrubTarget.current = null
     cancelAnimationFrame(drag.current.raf)
     const first = el.firstElementChild
     const w = first ? first.getBoundingClientRect().width + 24 : el.clientWidth * 0.6
     el.scrollBy({ left: dir * w, behavior: 'smooth' })
   }
 
+  /* ---------- scrubbable progress bar ---------- */
+  const scrubTo = useCallback(
+    (clientX) => {
+      const el = scroller.current
+      const tr = track.current
+      if (!el || !tr) return
+      cancelAnimationFrame(drag.current.raf)
+      const rect = tr.getBoundingClientRect()
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width))
+      const { fullMax } = getTrackMetrics(el)
+      const target = ratio * fullMax
+      scrubTarget.current = target
+      el.scrollLeft = Math.min(target, el.scrollWidth - el.clientWidth)
+    },
+    [getTrackMetrics],
+  )
+
   /* ---------- click-and-drag with inertia (mouse only; touch scrolls natively) ---------- */
   const onDown = (e) => {
     const el = scroller.current
     if (!el || e.pointerType !== 'mouse' || e.button !== 0) return
+    scrubTarget.current = null
     const d = drag.current
     cancelAnimationFrame(d.raf)
     Object.assign(d, { down: true, moved: false, x: e.clientX, left: el.scrollLeft, lastX: e.clientX, lastT: performance.now(), v: 0 })
@@ -113,11 +194,12 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
 
   /* ---------- index mode: load more as the end approaches ---------- */
   useEffect(() => {
-    if (mode !== 'v' || visible >= items.length) return
+    if (mode !== 'v' || !canLoadMore || isLoadingMore) return
     const check = () => {
       const el = sentinel.current
       if (el && el.getBoundingClientRect().top < window.innerHeight + 700) {
-        setVisible((v) => Math.min(items.length, v + batch))
+        if (externalPaging) onLoadMore()
+        else setVisible((v) => Math.min(items.length, v + batch))
       }
     }
     check()
@@ -127,7 +209,7 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
       window.removeEventListener('scroll', check)
       window.removeEventListener('resize', check)
     }
-  }, [mode, visible, items.length, batch])
+  }, [mode, canLoadMore, isLoadingMore, externalPaging, onLoadMore, items.length, batch, shown.length])
 
   /* ---------- index mode: back-to-top once the first row has left the screen ---------- */
   useEffect(() => {
@@ -153,13 +235,12 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
       window.removeEventListener('scroll', check)
       window.removeEventListener('resize', check)
     }
-  }, [mode, visible])
+  }, [mode, shown.length])
 
   const fg = dark ? 'text-paper' : 'text-ink'
   const btn = dark ? 'bg-paper text-ink hover:bg-vermilion hover:text-cream' : 'bg-ink text-paper hover:bg-vermilion'
-  const atStart = p.progress < 0.01
-  const atEnd = p.progress > 0.99
-  const shown = mode === 'v' ? items.slice(0, visible) : items
+  const atStart = edges.start
+  const atEnd = edges.end
   const line = 'color-mix(in srgb, currentColor 30%, transparent)'
 
   const toggle = (m, label, text, icon) => (
@@ -187,7 +268,7 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
         <div className="flex h-[60px] items-center justify-between gap-6 px-[var(--gutter)]">
           <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.16em]">
             <span>
-              {pad(items.length)} {noun}
+              {pad(totalCount)} {noun}
             </span>
             <span className="hidden opacity-50 sm:inline">{mode === 'h' ? 'Drag or use the arrows' : 'Scroll to browse'}</span>
           </div>
@@ -240,6 +321,7 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
           <div
             ref={scroller}
             onScroll={update}
+            onDragStart={(e) => e.preventDefault()}
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}
@@ -252,7 +334,7 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
             }}
             className={`no-scrollbar flex select-none gap-6 overflow-x-auto px-[var(--gutter)] pb-8 pt-2 ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
           >
-            {items.map((it, i) => (
+            {shown.map((it, i) => (
               <Reveal key={it.id} className="w-[78%] shrink-0 sm:w-[calc((100%-24px)/2.3)] lg:w-[calc((100%-72px)/4)]">
                 {card(it, i)}
               </Reveal>
@@ -260,17 +342,53 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
             <div className="w-px shrink-0" aria-hidden />
           </div>
           <div className="flex items-center gap-5 px-[var(--gutter)] pb-2 pt-2">
-            <div className="font-mono text-[12px] tabular-nums tracking-[0.12em]">
-              {pad(p.index)}
-              <span className="opacity-50"> / {pad(items.length)}</span>
-            </div>
-            <div className="relative h-[3px] flex-1" style={{ background: 'color-mix(in srgb, currentColor 18%, transparent)' }}>
+          <div className="font-mono text-[12px] tabular-nums tracking-[0.12em]">
+            <span ref={counterEl}>01</span>
+            <span className="opacity-50"> / {pad(totalCount)}</span>
+          </div>
+          <div
+            ref={track}
+            role="slider"
+            tabIndex={0}
+            aria-label="Catalogue scroll position"
+            aria-valuemin={1}
+            aria-valuemax={totalCount}
+            aria-valuenow={1}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return
+              scrubbing.current = true
+              e.currentTarget.setPointerCapture(e.pointerId)
+              scrubTo(e.clientX)
+            }}
+            onPointerMove={(e) => {
+              if (scrubbing.current) scrubTo(e.clientX)
+            }}
+            onPointerUp={(e) => {
+              if (!scrubbing.current) return
+              scrubbing.current = false
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+            }}
+            onPointerCancel={() => {
+              scrubbing.current = false
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') step(1)
+              if (e.key === 'ArrowLeft') step(-1)
+            }}
+            className="group relative flex-1 cursor-pointer select-none py-3"
+          >
+            <div
+              className="relative h-[3px] w-full transition-[height] group-hover:h-[5px]"
+              style={{ background: 'color-mix(in srgb, currentColor 18%, transparent)' }}
+            >
               <div
-                className="absolute top-0 h-full bg-vermilion transition-[left] duration-150"
-                style={{ width: p.thumb * 100 + '%', left: p.progress * (1 - p.thumb) * 100 + '%' }}
+                ref={thumbEl}
+                className="absolute top-0 h-full bg-vermilion"
+                style={{ width: '25%', left: '0%' }}
               />
             </div>
           </div>
+        </div>
         </div>
       ) : (
         <div className="px-[var(--gutter)] pb-6 pt-8" key="v">
@@ -280,7 +398,9 @@ export default function Catalogue({ items, dark = false, card, noun = 'plates', 
             ))}
           </div>
           <div ref={sentinel} className="mt-12 flex h-10 items-center justify-center font-mono text-[11px] uppercase tracking-[0.2em] opacity-60">
-            {visible < items.length ? 'Loading more ' + noun + '…' : `End of the catalogue · ${pad(items.length)} ${noun}`}
+            {canLoadMore || isLoadingMore
+              ? `Loading more ${noun} (${pad(shown.length)} / ${pad(totalCount)})…`
+              : `End of the catalogue · ${pad(totalCount)} ${noun}`}
           </div>
         </div>
       )}
