@@ -37,6 +37,7 @@ export default function Header() {
           {link('/', '', 'Home', 'Home', true)}
           {link('/types', '01', 'Types', 'Types')}
           {link('/active', '02', 'Active', 'Active satellites')}
+          {link('/about', '03', 'About', 'About')}
         </nav>
         <div className="hidden font-mono text-[11px] uppercase tracking-[0.16em] opacity-60 xl:block">
           An atlas of artificial satellites · Vol. I

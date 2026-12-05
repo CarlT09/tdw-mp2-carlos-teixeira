@@ -6,11 +6,13 @@ import HomePage from './pages/HomePage'
 import TypesPage from './pages/TypesPage'
 import ActivePage from './pages/ActivePage'
 import NotFoundPage from './pages/NotFoundPage'
+import AboutPage from './pages/AboutPage'
 
 const TITLES = {
   home: 'Perigee — An atlas of artificial satellites',
   types: '01 Types — Perigee',
   active: '02 Active satellites — Perigee',
+  about: '03 About — Perigee',
 }
 
 export default function App() {
@@ -42,6 +44,7 @@ export default function App() {
           <Route path="/active" element={<ActivePage />}>
             <Route path=":id" element={<SatModal />} />
           </Route>
+          <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
