@@ -26,7 +26,7 @@ function MiniSat({ r, deg, s = 1 }) {
   )
 }
 
-export default function HeroEarth({ className = '' }) {
+export default function HeroEarth({ className = '', overlay = null, crewLabel = '51.6° · crewed orbit' }) {
   const ticks = Array.from({ length: 85 }, (_, i) => {
     const deg = 188 + i * 2
     const major = i % 5 === 0
@@ -164,11 +164,14 @@ export default function HeroEarth({ className = '' }) {
           </g>
         )
       })}
-      <g fontFamily="DM Mono, monospace" fontSize={15} fill={RED} style={{ paintOrder: 'stroke' }} stroke="#F1E8D4" strokeWidth={8} strokeLinejoin="round">
-        <text x={1525} y={430} textAnchor="end" letterSpacing={1.5}>
-          51.6° · crewed orbit
-        </text>
-      </g>
+      {crewLabel && (
+        <g fontFamily="DM Mono, monospace" fontSize={15} fill={RED} style={{ paintOrder: 'stroke' }} stroke="#F1E8D4" strokeWidth={8} strokeLinejoin="round">
+          <text x={1525} y={430} textAnchor="end" letterSpacing={1.5}>
+            {crewLabel}
+          </text>
+        </g>
+      )}
+      {overlay}
     </svg>
   )
 }

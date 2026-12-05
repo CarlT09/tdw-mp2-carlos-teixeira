@@ -1,23 +1,42 @@
 import { useEffect, useState } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Detail from './components/Detail'
 import HomePage from './pages/HomePage'
 import TypesPage from './pages/TypesPage'
 import ActivePage from './pages/ActivePage'
-import useRoute from './lib/useRoute'
+import NotFoundPage from './pages/NotFoundPage'
+
+const TITLES = {
+  home: 'Perigee — An atlas of artificial satellites',
+  types: '01 Types — Perigee',
+  active: '02 Active satellites — Perigee',
+}
 
 export default function App() {
-  const route = useRoute()
+  const { pathname } = useLocation()
+  const section = pathname.split('/')[1] || 'home'
   const [open, setOpen] = useState(null)
-  useEffect(() => setOpen(null), [route])
+
+  useEffect(() => {
+    setOpen(null)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [section])
+
+  useEffect(() => {
+    document.title = TITLES[section] || '404 — Perigee'
+  }, [section])
 
   return (
     <div className="min-h-screen overflow-x-clip">
-      <Header route={route} />
-      <main key={route}>
-        {route === 'home' && <HomePage />}
-        {route === 'types' && <TypesPage onOpen={(id) => setOpen({ kind: 'type', id })} />}
-        {route === 'active' && <ActivePage onOpen={(id) => setOpen({ kind: 'sat', id })} />}
+      <Header />
+      <main key={section}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/types" element={<TypesPage onOpen={(id) => setOpen({ kind: 'type', id })} />} />
+          <Route path="/active" element={<ActivePage onOpen={(id) => setOpen({ kind: 'sat', id })} />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-paper/15 bg-ink px-[var(--gutter)] py-8 font-mono text-[11px] uppercase tracking-[0.16em] text-paper/60">
         <span>Perigee · An atlas of artificial satellites</span>
