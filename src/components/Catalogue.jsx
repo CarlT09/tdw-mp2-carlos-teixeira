@@ -25,6 +25,11 @@ export default function Catalogue({
   hasMore = false,
   isLoadingMore = false,
   onLoadMore = null,
+  resetKey = null,
+  toolbarAction = null,
+  toolbarDrawer = null,
+  loading = false,
+  statusNode = null,
 }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const mode = searchParams.get('view') === 'index' ? 'v' : 'h'
@@ -101,6 +106,16 @@ export default function Catalogue({
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
   }, [update, mode])
+
+  /* ---------- reset the catalogue ---------- */
+  const prevResetKey = useRef(resetKey)
+  useEffect(() => {
+    if (prevResetKey.current === resetKey) return
+    prevResetKey.current = resetKey
+    scrubTarget.current = null
+    if (scroller.current) scroller.current.scrollLeft = 0
+    update()
+  }, [resetKey, update])
 
   /* ---------- keep advancing if user scrubbed past currently loaded cards ---------- */
   useEffect(() => {
@@ -262,43 +277,47 @@ export default function Catalogue({
     <div className={fg}>
       {/* Toolbar: sits at the top of the listing; sticks in Index mode so the toggle is always reachable */}
       <div
-        className={`z-30 border-y backdrop-blur-md ${mode === 'v' ? 'sticky top-16' : ''}`}
+        className={`z-30 border-y backdrop-blur-md ${mode === 'v' ? 'sticky top-16' : 'relative'}`}
         style={{ borderColor: line, background: dark ? 'rgba(15,27,61,.9)' : 'rgba(241,232,212,.9)' }}
       >
-        <div className="flex h-[60px] items-center justify-between gap-6 px-[var(--gutter)]">
+        <div className="flex h-[60px] items-center justify-between gap-4 px-[var(--gutter)]">
           <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span>
-              {pad(totalCount)} {noun}
-            </span>
+            <span>{loading ? `Loading ${noun}…` : `${pad(totalCount)} ${noun}`}</span>
             <span className="hidden opacity-50 sm:inline">{mode === 'h' ? 'Drag or use the arrows' : 'Scroll to browse'}</span>
           </div>
-          <div className="flex border" style={{ borderColor: 'color-mix(in srgb, currentColor 55%, transparent)' }}>
-            {toggle(
-              'h',
-              'Horizontal carousel',
-              'Carousel',
-              <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden>
-                <rect x=".75" y=".75" width="4.5" height="10.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                <rect x="7.25" y=".75" width="4.5" height="10.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                <rect x="13.75" y=".75" width="3.5" height="10.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-              </svg>,
-            )}
-            {toggle(
-              'v',
-              'Vertical grid',
-              'Index',
-              <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden>
-                <rect x=".75" y=".75" width="6" height="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                <rect x="9.25" y=".75" width="6" height="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                <rect x=".75" y="8.25" width="6" height="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                <rect x="9.25" y="8.25" width="6" height="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-              </svg>,
-            )}
+          <div className="flex items-center gap-3">
+            {toolbarAction}
+            <div className="flex border" style={{ borderColor: 'color-mix(in srgb, currentColor 55%, transparent)' }}>
+              {toggle(
+                'h',
+                'Horizontal carousel',
+                'Carousel',
+                <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden>
+                  <rect x=".75" y=".75" width="4.5" height="10.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  <rect x="7.25" y=".75" width="4.5" height="10.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  <rect x="13.75" y=".75" width="3.5" height="10.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                </svg>,
+              )}
+              {toggle(
+                'v',
+                'Vertical grid',
+                'Index',
+                <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden>
+                  <rect x=".75" y=".75" width="6" height="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  <rect x="9.25" y=".75" width="6" height="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  <rect x=".75" y="8.25" width="6" height="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  <rect x="9.25" y="8.25" width="6" height="5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                </svg>,
+              )}
+            </div>
           </div>
         </div>
+        {toolbarDrawer}
       </div>
 
-      {mode === 'h' ? (
+      {statusNode ? (
+        statusNode
+      ) : mode === 'h' ? (
         <div className="relative pt-8" key="h">
           <button
             type="button"

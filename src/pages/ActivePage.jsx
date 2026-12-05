@@ -1,11 +1,13 @@
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useParams } from 'react-router-dom'
 import Catalogue from '../components/Catalogue'
 import PageHead from '../components/PageHead'
+import SatelliteControls from '../components/SatelliteControls'
 import { ActiveSkeletonGrid, EmptyState, ErrorState } from '../components/AtlasStates'
 import OrbitDiagram from '../art/OrbitDiagram'
 import { typeById } from '../data'
 import { useInfiniteSatellites } from '../hooks/useSatellites'
+import { useSatelliteFilters } from '../hooks/useSatelliteFilters'
 
 const Card = memo(function Card({ s, to }) {
   const t = typeById(s.kind) || typeById('observation')
@@ -53,6 +55,18 @@ export default function ActivePage() {
   const { id } = useParams()
   const { search, state } = useLocation()
   const scrolledFor = useRef(null)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [drawerSettled, setDrawerSettled] = useState(false)
+
+  useEffect(() => {
+    if (!filtersOpen) {
+      setDrawerSettled(false)
+      return
+    }
+    const timer = setTimeout(() => setDrawerSettled(true), 310)
+    return () => clearTimeout(timer)
+  }, [filtersOpen])
+  const { filters, setFilter, resetFilters, hasActiveFilters } = useSatelliteFilters()
 
   const {
     data,
@@ -63,10 +77,22 @@ export default function ActivePage() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteSatellites({ kind: 'all' })
+  } = useInfiniteSatellites({
+    kind: filters.type,
+    orbit: filters.orbit,
+    q: filters.q,
+    sort: filters.sort,
+  })
 
   const items = data ? data.pages.flatMap((p) => p.items) : []
   const total = data?.pages[0]?.total ?? 0
+  const filterKey = `${filters.type}:${filters.orbit}:${filters.sort}:${filters.q}`
+  const activeCount = [
+    filters.type !== 'all',
+    filters.orbit !== 'all',
+    filters.sort !== 'default',
+    filters.q.trim() !== '',
+  ].filter(Boolean).length
 
   useEffect(() => {
     if (!id || state?.fromList || scrolledFor.current === id || items.length === 0) return
@@ -83,6 +109,31 @@ export default function ActivePage() {
       ? 'Live CelesTrak data · Offline'
       : `In service today · ${total} tracked`
 
+  const filterButton = (
+    <button
+      type="button"
+      onClick={() => setFiltersOpen((o) => !o)}
+      aria-expanded={filtersOpen}
+      aria-label="Toggle filters"
+      className={`flex h-10 items-center gap-2 border px-3.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+        filtersOpen
+          ? 'border-paper bg-paper text-ink'
+          : 'border-paper/55 text-paper/80 hover:border-paper hover:text-paper'
+      }`}
+    >
+      <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden>
+        <path d="M0 2H16M3 6H13M6 10H10" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+      <span className="hidden sm:inline">Filters</span>
+      {activeCount > 0 && (
+        <span className="flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-ochre" />
+          <span className="tabular-nums">({activeCount})</span>
+        </span>
+      )}
+    </button>
+  )
+
   return (
     <section className="min-h-screen bg-ink text-paper">
       <PageHead
@@ -94,41 +145,70 @@ export default function ActivePage() {
             Active <em className="text-ochre">satellites</em>
           </>
         }
-        text="Working spacecraft tracked in real time. Open any card to inspect its orbit, height, and satellite family."
+        text="Working spacecraft tracked in real time. Filter by family or orbit, or open any card to inspect it closer."
       />
 
-      {isPending && <ActiveSkeletonGrid count={8} />}
-
-      {isError && (
-        <ErrorState
-          dark
-          title="Could not load satellites"
-          message={error?.message}
-          onRetry={() => refetch()}
-        />
-      )}
-
-      {!isPending && !isError && items.length === 0 && (
-        <EmptyState
-          dark
-          title="No satellites returned"
-          message="The live catalogue did not return any spacecraft right now."
-        />
-      )}
-
-      {!isPending && !isError && items.length > 0 && (
-        <Catalogue
-          dark
-          items={items}
-          total={total}
-          noun="satellites"
-          batch={12}
-          hasMore={Boolean(hasNextPage)}
-          isLoadingMore={isFetchingNextPage}
-          onLoadMore={() => fetchNextPage()}
-          card={(s) => <Card s={s} to={`/active/${s.id}${search}`} />}
-        />
-      )}
+      <Catalogue
+        dark
+        resetKey={filterKey}
+        items={items}
+        total={total}
+        noun="satellites"
+        batch={12}
+        loading={isPending}
+        hasMore={Boolean(hasNextPage)}
+        isLoadingMore={isFetchingNextPage}
+        onLoadMore={() => fetchNextPage()}
+        toolbarAction={filterButton}
+        toolbarDrawer={
+          <div
+            aria-hidden={!filtersOpen}
+            inert={!filtersOpen}
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none ${
+              filtersOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'
+            }`}
+          >
+            <div className={drawerSettled ? 'overflow-visible' : 'overflow-hidden'}>
+              <SatelliteControls
+                filters={filters}
+                setFilter={setFilter}
+                resetFilters={resetFilters}
+                hasActiveFilters={hasActiveFilters}
+              />
+            </div>
+          </div>
+        }
+        statusNode={
+          isPending ? (
+            <ActiveSkeletonGrid count={8} />
+          ) : isError ? (
+            <ErrorState
+              dark
+              title="Could not load satellites"
+              message={error?.message}
+              onRetry={() => refetch()}
+            />
+          ) : items.length === 0 ? (
+            <EmptyState
+              dark
+              title="No satellites match those filters"
+              message="Try clearing your search text or choosing a different orbit zone."
+              action={
+                hasActiveFilters ? (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="border border-paper bg-paper px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:border-vermilion hover:bg-vermilion hover:text-cream"
+                  >
+                    Reset filters
+                  </button>
+                ) : null
+              }
+            />
+          ) : null
+        }
+        card={(s) => <Card s={s} to={`/active/${s.id}${search}`} />}
+      />
 
       <p className="mt-10 px-[var(--gutter)] pb-14 font-mono text-[11px] uppercase tracking-[0.14em] opacity-50">
         Live orbital data from CelesTrak. Orbit drawings are schematic and not to scale.
