@@ -139,8 +139,9 @@ export default function AboutPage() {
                 <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ochre">04 · About the build</div>
                 <h2 className="mt-3 font-display text-[clamp(32px,3.2vw,44px)] leading-[0.95] tracking-tight">Interactive web atlas</h2>
                 <p className="mt-4 text-[15px] leading-relaxed text-paper/80">
-                  Built with React, Vite, Tailwind CSS, and React Router, combining custom flat-vector illustrations and schematic orbit
-                  diagrams. Orbit drawings use a logarithmic scale so low and geostationary orbits fit inside the same frame.
+                  Built with React, Vite, Tailwind CSS, React Router, and TanStack Query, pulling live orbital tracking data from CelesTrak.
+                  Explorer accounts and saved watchlists are powered by Firebase Authentication, tested with Vitest, and deployed on
+                  Cloudflare Pages.
                 </p>
               </div>
 

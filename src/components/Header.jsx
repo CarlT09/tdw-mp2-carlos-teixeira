@@ -9,7 +9,7 @@ export default function Header() {
       to={to}
       end={end}
       className={({ isActive }) =>
-        `relative font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:text-vermilion md:text-[12px] md:tracking-[0.16em] ${
+        `relative font-mono text-[10px] uppercase tracking-[0.12em] transition-colors hover:text-vermilion min-[420px]:text-[11px] min-[420px]:tracking-[0.14em] md:text-[12px] md:tracking-[0.16em] ${
           isActive ? 'text-vermilion' : ''
         }`
       }
@@ -37,7 +37,7 @@ export default function Header() {
           <span className="font-display text-[26px] leading-none tracking-tight max-[420px]:hidden">Perigee</span>
         </Link>
 
-        <nav className="flex items-center gap-4 sm:gap-5 md:gap-8">
+        <nav className="flex items-center gap-3 min-[420px]:gap-4 sm:gap-5 md:gap-8">
           {link('/', '', 'Home', 'Home', true)}
           {link('/types', '01', 'Types', 'Types')}
           {link('/active', '02', 'Active', 'Active satellites')}

@@ -25,7 +25,7 @@ const Card = memo(function Card({ s, to }) {
           {s.orbitZone}
         </span>
       </div>
-      <h3 className="mt-5 min-h-[1.9em] font-display text-[clamp(28px,2.4vw,38px)] leading-[0.95] tracking-tight transition-colors group-hover:text-ochre">
+      <h3 className="mt-5 line-clamp-2 min-h-[1.9em] font-display text-[clamp(28px,2.4vw,38px)] leading-[0.95] tracking-tight transition-colors group-hover:text-ochre">
         {s.name}
       </h3>
       <div className="relative mx-auto mb-6 mt-2 aspect-square w-[92%]">
@@ -146,6 +146,7 @@ export default function ActivePage() {
         isLoadingMore={isFetchingNextPage}
         onLoadMore={() => fetchNextPage()}
         toolbarAction={filterButton}
+        drawerOpen={filtersOpen}
         toolbarDrawer={
           <div
             aria-hidden={!filtersOpen}

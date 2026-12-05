@@ -28,6 +28,7 @@ export default function Catalogue({
   resetKey = null,
   toolbarAction = null,
   toolbarDrawer = null,
+  drawerOpen = false,
   loading = false,
   statusNode = null,
 }) {
@@ -44,6 +45,7 @@ export default function Catalogue({
   const [showTop, setShowTop] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [edges, setEdges] = useState({ start: true, end: false })
+  const root = useRef(null)
   const scroller = useRef(null)
   const grid = useRef(null)
   const sentinel = useRef(null)
@@ -114,8 +116,14 @@ export default function Catalogue({
     prevResetKey.current = resetKey
     scrubTarget.current = null
     if (scroller.current) scroller.current.scrollLeft = 0
+    if (mode === 'v' && root.current) {
+      const top = root.current.getBoundingClientRect().top
+      if (top < 64) {
+        window.scrollTo({ top: Math.max(0, window.scrollY + top - 64), behavior: 'smooth' })
+      }
+    }
     update()
-  }, [resetKey, update])
+  }, [resetKey, update, mode])
 
   /* ---------- keep advancing if user scrubbed past currently loaded cards ---------- */
   useEffect(() => {
@@ -274,10 +282,12 @@ export default function Catalogue({
   )
 
   return (
-    <div className={fg}>
+    <div ref={root} className={fg}>
       {/* Toolbar: sits at the top of the listing; sticks in Index mode so the toggle is always reachable */}
       <div
-        className={`z-30 border-y backdrop-blur-md ${mode === 'v' ? 'sticky top-16' : 'relative'}`}
+        className={`z-30 border-y backdrop-blur-md ${
+          mode === 'v' ? (drawerOpen ? 'relative md:sticky md:top-16' : 'sticky top-16') : 'relative'
+        }`}
         style={{ borderColor: line, background: dark ? 'rgba(15,27,61,.9)' : 'rgba(241,232,212,.9)' }}
       >
         <div className="flex h-[60px] items-center justify-between gap-4 px-[var(--gutter)]">

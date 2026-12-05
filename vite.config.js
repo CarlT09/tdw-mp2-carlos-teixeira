@@ -13,6 +13,16 @@ export default defineConfig({
   server: {
     port: parseInt(process.env.PORT || '5173', 10),
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('firebase')) return 'firebase'
+          if (id.includes('@tanstack')) return 'query'
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
