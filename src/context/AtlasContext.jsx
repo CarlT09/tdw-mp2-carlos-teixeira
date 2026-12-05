@@ -131,7 +131,7 @@ export function AtlasProvider({ children }) {
     try {
       await signInWithEmailAndPassword(auth, email, password)
     } catch (err) {
-      throw new Error(friendlyAuthError(err))
+      throw new Error(friendlyAuthError(err), { cause: err })
     }
   }
 
@@ -140,7 +140,7 @@ export function AtlasProvider({ children }) {
     try {
       await createUserWithEmailAndPassword(auth, email, password)
     } catch (err) {
-      throw new Error(friendlyAuthError(err))
+      throw new Error(friendlyAuthError(err), { cause: err })
     }
   }
 
@@ -149,7 +149,7 @@ export function AtlasProvider({ children }) {
     try {
       await signInWithPopup(auth, googleProvider)
     } catch (err) {
-      throw new Error(friendlyAuthError(err))
+      throw new Error(friendlyAuthError(err), { cause: err })
     }
   }
 

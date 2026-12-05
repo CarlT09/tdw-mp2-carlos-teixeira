@@ -1,6 +1,9 @@
 import { Link, NavLink } from 'react-router-dom'
+import { useAtlas } from '../context/AtlasContext'
 
 export default function Header() {
+  const { user, saved, logout } = useAtlas()
+
   const link = (to, no, short, long, end = false) => (
     <NavLink
       to={to}
@@ -33,14 +36,45 @@ export default function Header() {
           </svg>
           <span className="font-display text-[26px] leading-none tracking-tight max-[420px]:hidden">Perigee</span>
         </Link>
-        <nav className="flex items-center gap-5 md:gap-10">
+
+        <nav className="flex items-center gap-4 sm:gap-5 md:gap-8">
           {link('/', '', 'Home', 'Home', true)}
           {link('/types', '01', 'Types', 'Types')}
           {link('/active', '02', 'Active', 'Active satellites')}
           {link('/about', '03', 'About', 'About')}
         </nav>
-        <div className="hidden font-mono text-[11px] uppercase tracking-[0.16em] opacity-60 xl:block">
-          An atlas of artificial satellites · Vol. I
+
+        <div className="flex items-center gap-2">
+          <NavLink
+            to="/saved"
+            className={({ isActive }) =>
+              `border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors md:px-3 md:text-[11px] ${
+                isActive ? 'border-vermilion bg-vermilion text-cream' : 'border-ink/40 hover:border-ink hover:bg-ink hover:text-paper'
+              }`
+            }
+          >
+            <span className="hidden sm:inline">Saved</span>
+            <span className="sm:hidden">★</span>
+            {user ? ` (${saved.length})` : ''}
+          </NavLink>
+
+          {user ? (
+            <button
+              type="button"
+              onClick={logout}
+              className="border border-ink bg-ink px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:bg-vermilion hover:text-cream md:px-3 md:text-[11px]"
+            >
+              <span className="hidden sm:inline">Sign out</span>
+              <span className="sm:hidden">Out</span>
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              className="border border-ink bg-ink px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:bg-vermilion hover:text-cream md:px-3 md:text-[11px]"
+            >
+              Sign in
+            </Link>
+          )}
         </div>
       </div>
     </header>

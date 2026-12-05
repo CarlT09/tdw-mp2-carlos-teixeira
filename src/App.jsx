@@ -8,12 +8,17 @@ import ActivePage from './pages/ActivePage'
 import NotFoundPage from './pages/NotFoundPage'
 import AboutPage from './pages/AboutPage'
 import ErrorBoundary from './components/ErrorBoundary'
+import ProtectedRoute from './components/ProtectedRoute'
+import LoginPage from './pages/LoginPage'
+import SavedPage from './pages/SavedPage'
 
 const TITLES = {
   home: 'Perigee — An atlas of artificial satellites',
   types: '01 Types — Perigee',
   active: '02 Active satellites — Perigee',
   about: '03 About — Perigee',
+    login: 'Sign in — Perigee',
+  saved: '04 Saved — Perigee',
 }
 
 export default function App() {
@@ -47,6 +52,15 @@ export default function App() {
               <Route path=":id" element={<SatModal />} />
             </Route>
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/saved"
+              element={
+                <ProtectedRoute>
+                  <SavedPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </ErrorBoundary>

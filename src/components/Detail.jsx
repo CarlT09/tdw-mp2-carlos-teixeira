@@ -7,6 +7,7 @@ import { TYPES, typeById } from '../data'
 import { useSatelliteDetail } from '../hooks/useSatellites'
 import { ErrorState, ModalSkeleton } from './AtlasStates'
 import AtlasAlert from './AtlasAlert'
+import { useAtlas } from '../context/AtlasContext'
 
 function Shell({ onClose, children, label }) {
   useEffect(() => {
@@ -163,6 +164,10 @@ function TypeDetail({ t, search, onClose }) {
 function SatDetail({ s }) {
   const t = typeById(s.kind) || typeById('observation')
   const ladderAlt = Math.min(s.alt, 39000)
+  const { user, isSaved, toggleSaved } = useAtlas()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const saved = isSaved(s.id)
 
   return (
     <>
@@ -205,6 +210,23 @@ function SatDetail({ s }) {
           </div>
           <h2 className="mt-3 font-display text-[clamp(48px,6vw,84px)] leading-[0.92] tracking-[-0.025em]">{s.name}</h2>
           <div className="mt-3 font-mono text-[12px] uppercase tracking-[0.14em] text-ink/70">{s.operator}</div>
+          <div className="mt-5">
+          <button
+            type="button"
+            onClick={() => {
+              if (!user) {
+                navigate('/login', { state: { from: location } })
+                return
+              }
+              toggleSaved(s)
+            }}
+            className={`border border-ink px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+              saved ? 'bg-vermilion text-cream' : 'bg-cream text-ink hover:bg-ink hover:text-paper'
+            }`}
+          >
+            {!user ? 'Sign in to save +' : saved ? 'Saved in watchlist ✓' : 'Save to watchlist +'}
+          </button>
+        </div>
           <p className="mt-6 text-[16px] leading-[1.6] text-ink/85">{s.lede}</p>
 
           <dl className="mt-8 grid grid-cols-2 gap-x-6 sm:grid-cols-3">
