@@ -13,4 +13,8 @@ export default defineConfig({
   server: {
     port: parseInt(process.env.PORT || '5173', 10),
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+  },
 })
