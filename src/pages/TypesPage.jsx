@@ -1,16 +1,13 @@
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import Catalogue from '../components/Catalogue'
 import PageHead from '../components/PageHead'
 import Plate from '../art/Plate'
 import SatelliteArt from '../art/SatelliteArt'
 import { TYPES } from '../data'
 
-function Card({ t, i, onOpen }) {
+function Card({ t, i, to }) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={`group block w-full text-left ${i % 2 ? 'sm:mt-12' : ''}`}
-    >
+    <Link to={to} className={`group block w-full text-left ${i % 2 ? 'sm:mt-12' : ''}`}>
       <Plate tone={t.tone} dark={t.dark} className="aspect-[4/4.4] border border-ink">
         <div className="absolute left-5 top-5 font-mono text-[11px] uppercase tracking-[0.18em]">Fig. {t.no}</div>
         <div className="absolute right-5 top-5 border border-current px-2 py-[2px] font-mono text-[11px] tracking-[0.14em]">{t.orbit}</div>
@@ -39,11 +36,12 @@ function Card({ t, i, onOpen }) {
           </div>
         </dl>
       </div>
-    </button>
+    </Link>
   )
 }
 
-export default function TypesPage({ onOpen }) {
+export default function TypesPage() {
+  const { search } = useLocation()
   return (
     <section className="bg-paper">
       <PageHead
@@ -56,7 +54,8 @@ export default function TypesPage({ onOpen }) {
         }
         text="Not every satellite is alike. Eight families of spacecraft, each shaped by the job it does and the orbit it keeps. Pick a plate to look closer."
       />
-      <Catalogue items={TYPES} noun="plates" card={(t, i) => <Card t={t} i={i} onOpen={() => onOpen(t.id)} />} />
+      <Catalogue items={TYPES} noun="plates" card={(t, i) => <Card t={t} i={i} to={`/types/${t.id}${search}`} />} />
+      <Outlet />
     </section>
   )
 }

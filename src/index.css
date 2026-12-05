@@ -127,6 +127,29 @@
     transform: none;
   }
 }
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
 @keyframes drift {
   0%,
   100% {
@@ -153,6 +176,12 @@
 .reveal[data-in] {
   animation: pop var(--pop-dur) var(--pop-ease) both;
 }
+.drop {
+  animation: drop var(--pop-dur) var(--pop-ease) both;
+}
+.drop-out {
+  animation: drop-out 0.22s var(--pop-ease) forwards;
+}
 /* Scroll-reveal: hidden until seen once, then never replayed. */
 .reveal:not([data-in]) {
   opacity: 0;
@@ -171,6 +200,8 @@
   .drift,
   .fade,
   .pop,
+  .drop,
+  .drop-out,
   .reveal[data-in] {
     animation: none;
   }

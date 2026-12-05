@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Header from './components/Header'
-import Detail from './components/Detail'
+import { SatModal, TypeModal } from './components/Detail'
 import HomePage from './pages/HomePage'
 import TypesPage from './pages/TypesPage'
 import ActivePage from './pages/ActivePage'
@@ -16,11 +16,14 @@ const TITLES = {
 export default function App() {
   const { pathname } = useLocation()
   const section = pathname.split('/')[1] || 'home'
-  const [open, setOpen] = useState(null)
+
+  const prevSection = useRef(section)
 
   useEffect(() => {
-    setOpen(null)
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (prevSection.current !== section) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      prevSection.current = section
+    }
   }, [section])
 
   useEffect(() => {
@@ -33,8 +36,12 @@ export default function App() {
       <main key={section}>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/types" element={<TypesPage onOpen={(id) => setOpen({ kind: 'type', id })} />} />
-          <Route path="/active" element={<ActivePage onOpen={(id) => setOpen({ kind: 'sat', id })} />} />
+          <Route path="/types" element={<TypesPage />}>
+            <Route path=":id" element={<TypeModal />} />
+          </Route>
+          <Route path="/active" element={<ActivePage />}>
+            <Route path=":id" element={<SatModal />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
@@ -42,7 +49,6 @@ export default function App() {
         <span>Perigee · An atlas of artificial satellites</span>
         <span>Visual exploration · Not to scale</span>
       </footer>
-      <Detail open={open} setOpen={setOpen} />
     </div>
   )
 }

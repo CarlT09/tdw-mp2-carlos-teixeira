@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Plate from '../art/Plate'
 import SatelliteArt, { PARTS } from '../art/SatelliteArt'
 import OrbitDiagram, { AltitudeLadder } from '../art/OrbitDiagram'
 import { SATS, TYPES, typeById } from '../data'
+import AtlasAlert from './AtlasAlert'
 
 function Shell({ onClose, children, label }) {
   useEffect(() => {
@@ -18,7 +20,7 @@ function Shell({ onClose, children, label }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-8" role="dialog" aria-modal aria-label={label}>
       <div className="fade absolute inset-0 bg-ink/75 backdrop-blur-sm" onClick={onClose} />
-      <div className="atlas-scroll pop relative grid 3mkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk-h-full w-full max-w-[1260px] grid-rows-[auto] overflow-y-auto border border-ink bg-paper shadow-[12px_12px_0_0_rgba(232,81,43,1)] md:h-[min(86vh,820px)] md:grid-cols-[1.05fr_1fr] md:overflow-hidden">
+      <div className="atlas-scroll pop relative grid max-h-full w-full max-w-[1260px] grid-rows-[auto] overflow-y-auto border border-ink bg-paper shadow-[12px_12px_0_0_rgba(232,81,43,1)] md:h-[min(86vh,820px)] md:grid-cols-[1.05fr_1fr] md:overflow-hidden">
         <button
           type="button"
           onClick={onClose}
@@ -43,7 +45,7 @@ const Stat = ({ k, v }) => (
   </div>
 )
 
-function TypeDetail({ t, onOpen, onClose }) {
+function TypeDetail({ t, search, onClose }) {
   const [hot, setHot] = useState(null)
   const parts = PARTS[t.id]
   const flying = SATS.filter((s) => s.kind === t.id)
@@ -135,10 +137,9 @@ function TypeDetail({ t, onOpen, onClose }) {
               <h3 className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em]">Flying now</h3>
               <div className="mt-3">
                 {flying.map((s) => (
-                  <button
+                  <Link
                     key={s.id}
-                    type="button"
-                    onClick={() => onOpen({ kind: 'sat', id: s.id })}
+                    to={`/active/${s.id}`}
                     className="group flex w-full items-center justify-between border-y border-ink bg-ink px-5 py-4 text-left text-paper transition-colors hover:bg-vermilion"
                   >
                     <span>
@@ -148,27 +149,26 @@ function TypeDetail({ t, onOpen, onClose }) {
                     <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden className="transition-transform group-hover:translate-x-1">
                       <path d="M0 7H20M14 1l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" />
                     </svg>
-                  </button>
+                  </Link>
                 ))}
               </div>
             </>
           )}
 
-          <button
-            type="button"
-            onClick={() => onOpen({ kind: 'type', id: next.id })}
+          <Link
+            to={`/types/${next.id}${search}`}
             className="mt-10 flex w-full items-center justify-between border-t border-ink pt-4 font-mono text-[11px] uppercase tracking-[0.16em] hover:text-vermilion"
           >
             <span>Next plate · {next.no}</span>
             <span className="font-display text-[22px] normal-case tracking-normal">{next.name} →</span>
-          </button>
+          </Link>
         </div>
       </div>
     </Shell>
   )
 }
 
-function SatDetail({ s, onOpen, onClose }) {
+function SatDetail({ s, onClose }) {
   const t = typeById(s.kind)
   return (
     <Shell onClose={onClose} label={s.name}>
@@ -204,7 +204,7 @@ function SatDetail({ s, onOpen, onClose }) {
       </Plate>
 
       <div className="atlas-scroll relative md:overflow-y-auto">
-        \\\\\\\\\\\\\^////G\0F=««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««««92d«\98F7At/////////////////////////////////////////QW/<div className="px-7 pb-10 pt-16 md:px-10">\FTRQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ\fqq\\\\\\\\\\f
+        <div className="px-7 pb-10 pt-16 md:px-10">
           <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/60">
             <span className="h-2 w-2 rounded-full bg-teal" />
             Active · since {s.launched}
@@ -233,9 +233,8 @@ function SatDetail({ s, onOpen, onClose }) {
           </div>
 
           <h3 className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em]">Belongs to the family</h3>
-          <button
-            type="button"
-            onClick={() => onOpen({ kind: 'type', id: t.id })}
+          <Link
+            to={`/types/${t.id}`}
             className="group mt-3 grid w-full grid-cols-[96px_1fr_auto] items-center gap-5 border border-ink bg-cream/60 text-left transition-colors hover:bg-ink hover:text-paper"
           >
             <Plate tone={t.tone} dark={t.dark} className="h-[96px] border-r border-ink">
@@ -246,20 +245,47 @@ function SatDetail({ s, onOpen, onClose }) {
               <span className="font-display text-[32px] leading-none">{t.name}</span>
             </span>
             <span className="pr-5 font-mono text-[11px] uppercase tracking-[0.14em]">Open type →</span>
-          </button>
+          </Link>
         </div>
       </div>
     </Shell>
   )
 }
 
-export default function Detail({ open, setOpen }) {
-  if (!open) return null
-  const close = () => setOpen(null)
-  if (open.kind === 'type') {
-    const t = TYPES.find((x) => x.id === open.id)
-    return t ? <TypeDetail key={t.id} t={t} onOpen={setOpen} onClose={close} /> : null
+export function TypeModal() {
+  const { id } = useParams()
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  const close = () => navigate(`/types${search}`)
+  const t = TYPES.find((x) => x.id === id)
+  if (!t) {
+    return (
+      <AtlasAlert
+        key={id}
+        title="Satellite type not found"
+        message={`There is no satellite family called "${id}". Pick one of the plates below.`}
+        onClose={() => navigate(`/types${search}`, { replace: true })}
+      />
+    )
   }
-  const s = SATS.find((x) => x.id === open.id)
-  return s ? <SatDetail key={s.id} s={s} onOpen={setOpen} onClose={close} /> : null
+  return <TypeDetail key={t.id} t={t} search={search} onClose={close} />
+}
+
+export function SatModal() {
+  const { id } = useParams()
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  const close = () => navigate(`/active${search}`)
+  const s = SATS.find((x) => x.id === id)
+  if (!s) {
+    return (
+      <AtlasAlert
+        key={id}
+        title="Active satellite not found"
+        message={`There is no active satellite with ID "${id}" in this catalogue.`}
+        onClose={() => navigate(`/active${search}`, { replace: true })}
+      />
+    )
+  }
+  return <SatDetail key={s.id} s={s} onClose={close} />
 }

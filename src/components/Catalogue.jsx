@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Reveal from './Reveal'
 
 const Arrow = ({ dir }) => (
@@ -15,7 +16,14 @@ const pad = (n) => String(n).padStart(2, '0')
  * Index: the same cards in a vertical grid (4 per row on desktop), loaded in batches while scrolling.
  */
 export default function Catalogue({ items, dark = false, card, noun = 'plates', batch = 8 }) {
-  const [mode, setMode] = useState('h')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const mode = searchParams.get('view') === 'index' ? 'v' : 'h'
+  const setMode = (m) => {
+    const next = new URLSearchParams(searchParams)
+    if (m === 'v') next.set('view', 'index')
+    else next.delete('view')
+    setSearchParams(next, { replace: true })
+  }
   const [visible, setVisible] = useState(batch)
   const [showTop, setShowTop] = useState(false)
   const [dragging, setDragging] = useState(false)

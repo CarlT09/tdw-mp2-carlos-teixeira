@@ -1,14 +1,14 @@
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import Catalogue from '../components/Catalogue'
 import PageHead from '../components/PageHead'
 import OrbitDiagram from '../art/OrbitDiagram'
 import { SATS, typeById } from '../data'
 
-function Card({ s, onOpen }) {
+function Card({ s, to }) {
   const t = typeById(s.kind)
   return (
-    <button
-      type="button"
-      onClick={onOpen}
+    <Link
+      to={to}
       className="group relative flex w-full flex-1 flex-col border border-paper/30 bg-ink-2 p-5 text-left text-paper transition-colors hover:border-paper"
     >
       <div className="flex items-start justify-between font-mono text-[11px] uppercase tracking-[0.16em]">
@@ -38,11 +38,12 @@ function Card({ s, onOpen }) {
         </div>
         <div className="mt-3 truncate font-mono text-[10px] uppercase tracking-[0.12em] opacity-50">{s.operator}</div>
       </div>
-    </button>
+    </Link>
   )
 }
 
-export default function ActivePage({ onOpen }) {
+export default function ActivePage() {
+  const { search } = useLocation()
   return (
     <section className="min-h-screen bg-ink text-paper">
       <PageHead
@@ -56,10 +57,11 @@ export default function ActivePage({ onOpen }) {
         }
         text="Eight working spacecraft, flying as you read this. Open one to see its orbit, and the family it belongs to."
       />
-      <Catalogue dark items={SATS} noun="satellites" card={(s) => <Card s={s} onOpen={() => onOpen(s.id)} />} />
+      <Catalogue dark items={SATS} noun="satellites" card={(s) => <Card s={s} to={`/active/${s.id}${search}`} />} />
       <p className="mt-10 px-[var(--gutter)] pb-14 font-mono text-[11px] uppercase tracking-[0.14em] opacity-50">
         Orbit drawings are schematic and not to scale. Figures rounded.
       </p>
+      <Outlet />
     </section>
   )
 }
