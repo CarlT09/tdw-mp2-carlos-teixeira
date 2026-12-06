@@ -1,13 +1,14 @@
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation, useParams } from 'react-router-dom'
 import Catalogue from '../components/Catalogue'
 import PageHead from '../components/PageHead'
 import Plate from '../art/Plate'
 import SatelliteArt from '../art/SatelliteArt'
 import { TYPES } from '../data'
+import { useScrollToCard } from '../hooks/useScrollToCard'
 
 function Card({ t, i, to }) {
   return (
-    <Link to={to} className={`group block w-full text-left ${i % 2 ? 'sm:mt-12' : ''}`}>
+    <Link to={to} state={{ fromList: true }} data-card-id={t.id} className={`group block w-full text-left ${i % 2 ? 'sm:mt-12' : ''}`}>
       <Plate tone={t.tone} dark={t.dark} className="aspect-[4/4.4] border border-ink">
         <div className="absolute left-5 top-5 font-mono text-[11px] uppercase tracking-[0.18em]">Fig. {t.no}</div>
         <div className="absolute right-5 top-5 border border-current px-2 py-[2px] font-mono text-[11px] tracking-[0.14em]">{t.orbit}</div>
@@ -43,7 +44,9 @@ function Card({ t, i, to }) {
 }
 
 export default function TypesPage() {
-  const { search } = useLocation()
+  const { id } = useParams()
+  const { search, state } = useLocation()
+  useScrollToCard(id, { disabled: Boolean(state?.fromList) })
   return (
     <section className="bg-paper">
       <PageHead
