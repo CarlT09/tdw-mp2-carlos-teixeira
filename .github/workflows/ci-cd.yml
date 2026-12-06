@@ -124,6 +124,8 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      - uses: actions/checkout@v4
+
       - name: Wait for preview URL to be reachable
         shell: bash
         run: |
@@ -136,6 +138,8 @@ jobs:
       - name: Audit Preview with Lighthouse CI
         id: lhci
         uses: treosh/lighthouse-ci-action@v12
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.event.pull_request.head.sha }}
         with:
           urls: ${{ needs.preview.outputs.url }}
           uploadArtifacts: true
