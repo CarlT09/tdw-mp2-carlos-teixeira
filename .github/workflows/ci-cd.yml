@@ -142,7 +142,10 @@ jobs:
           LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.event.pull_request.head.sha }}
           LHCI_COLLECT__SETTINGS__PRESET: desktop
         with:
-          urls: ${{ needs.preview.outputs.url }}
+          urls: |
+            ${{ needs.preview.outputs.url }}
+            ${{ needs.preview.outputs.url }}/types
+            ${{ needs.preview.outputs.url }}/active
           uploadArtifacts: true
           temporaryPublicStorage: true
 
