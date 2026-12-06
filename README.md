@@ -4,7 +4,7 @@ Interactive front-end web application built with React, Vite, and Tailwind CSS f
 
 - **Live Deployment:** `https://tdw-mp2-carlos-teixeira.pages.dev`
 - **Repository:** `https://github.com/CarlT09/tdw-mp2-carlos-teixeira`
-- **Author:** Carlos Teixeira
+- **Author:** Carlos Teixeira 121439
 
 ## Features & Architecture
 
