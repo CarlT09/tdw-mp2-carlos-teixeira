@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchSatelliteById, fetchSatelliteGroup } from '../services/satellitesApi'
+import { fetchSatellitePhoto, fetchTypeExamplePhoto } from '../services/photosApi'
 
 const PAGE_SIZE = 12
 
@@ -66,5 +67,29 @@ export function useSatelliteDetail(id) {
       }
       return undefined
     },
+  })
+}
+
+export function useTypePhoto(typeId) {
+  return useQuery({
+    queryKey: ['photos', 'type', typeId],
+    queryFn: ({ signal }) => fetchTypeExamplePhoto(typeId, { signal }),
+    enabled: Boolean(typeId),
+    staleTime: Infinity,
+    gcTime: 1000 * 60 * 60,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+}
+
+export function useSatellitePhoto(satellite) {
+  return useQuery({
+    queryKey: ['photos', 'satellite', satellite?.id],
+    queryFn: ({ signal }) => fetchSatellitePhoto(satellite, { signal }),
+    enabled: Boolean(satellite?.id && satellite?.name),
+    staleTime: Infinity,
+    gcTime: 1000 * 60 * 60,
+    retry: false,
+    refetchOnWindowFocus: false,
   })
 }

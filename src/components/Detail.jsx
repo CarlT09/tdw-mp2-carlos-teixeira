@@ -4,10 +4,10 @@ import Plate from '../art/Plate'
 import SatelliteArt, { PARTS } from '../art/SatelliteArt'
 import OrbitDiagram, { AltitudeLadder } from '../art/OrbitDiagram'
 import { TYPES, typeById } from '../data'
-import { useSatelliteDetail } from '../hooks/useSatellites'
 import { ErrorState, ModalSkeleton } from './AtlasStates'
 import AtlasAlert from './AtlasAlert'
 import { useAtlas } from '../context/AtlasContext'
+import { useSatelliteDetail, useSatellitePhoto, useTypePhoto } from '../hooks/useSatellites'
 
 function Shell({ onClose, children, label }) {
   useEffect(() => {
@@ -50,11 +50,49 @@ const Stat = ({ k, v }) => (
   </div>
 )
 
+function PhotoFrame({ eyebrow, photo, isPending, emptyText }) {
+  if (isPending) {
+    return (
+      <div className="mt-8 border border-ink bg-cream/60">
+        <div className="border-b border-ink/20 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/55">
+          {eyebrow} · Loading…
+        </div>
+        <div className="aspect-[16/10] w-full animate-pulse bg-ink/10" />
+      </div>
+    )
+  }
+
+  if (!photo) {
+    return <div className="mt-8 border border-ink/30 bg-cream/40 px-4 py-3 font-mono text-[11px] leading-snug text-ink/60">{emptyText}</div>
+  }
+
+  return (
+    <figure className="mt-8 border border-ink bg-cream/60">
+      <div className="flex items-center justify-between gap-3 border-b border-ink px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/65">
+        <span>{eyebrow}</span>
+        <a
+          href={photo.pageUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="underline decoration-ink/40 underline-offset-4 transition-colors hover:text-vermilion"
+        >
+          Wikipedia ↗
+        </a>
+      </div>
+      <div className="aspect-[16/10] w-full overflow-hidden bg-ink/10">
+        <img src={photo.src} alt={photo.caption} loading="lazy" className="h-full w-full object-cover" />
+      </div>
+      <figcaption className="border-t border-ink/20 px-4 py-2.5 font-mono text-[11px] leading-snug text-ink/80">{photo.caption}</figcaption>
+    </figure>
+  )
+}
+
 function TypeDetail({ t, search, onClose }) {
   const [hot, setHot] = useState(null)
   const parts = PARTS[t.id]
   const idx = TYPES.findIndex((x) => x.id === t.id)
   const next = TYPES[(idx + 1) % TYPES.length]
+  const { data: photo, isPending: photoLoading } = useTypePhoto(t.id)
   return (
     <Shell onClose={onClose} label={t.name}>
       <Plate tone={t.tone} dark={t.dark} className="flex min-h-[520px] flex-col border-b border-ink md:border-b-0 md:border-r">
@@ -133,6 +171,12 @@ function TypeDetail({ t, search, onClose }) {
               </div>
               <OrbitDiagram alt={t.alt} incl={t.incl} className="mx-auto h-[150px] w-[150px]" />
             </div>
+            <PhotoFrame
+              eyebrow="Real-world example"
+              photo={photo}
+              isPending={photoLoading}
+              emptyText={`Archival photo unavailable for ${t.name}.`}
+            />
 
             <h3 className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em]">How it works</h3>
             <ol className="mt-3">
@@ -179,6 +223,7 @@ function SatDetail({ s }) {
   const location = useLocation()
   const navigate = useNavigate()
   const saved = isSaved(s.id)
+  const { data: photo, isPending: photoLoading } = useSatellitePhoto(s)
 
   return (
     <>
@@ -262,6 +307,12 @@ function SatDetail({ s }) {
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion">Did you know</span>
               <span>{s.fact}</span>
             </div>
+            <PhotoFrame
+              eyebrow="Archival photograph"
+              photo={photo}
+              isPending={photoLoading}
+              emptyText={`No archival photograph indexed for ${s.name} on Wikipedia — generic ${t.name.toLowerCase()} plate shown on the left.`}
+            />
 
             <h3 className="mt-10 font-mono text-[11px] uppercase tracking-[0.2em]">Belongs to the family</h3>
             <Link
