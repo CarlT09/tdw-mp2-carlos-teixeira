@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useParams } from 'react-router-dom'
 import Catalogue from '../components/Catalogue'
 import PageHead from '../components/PageHead'
@@ -8,6 +8,7 @@ import OrbitDiagram from '../art/OrbitDiagram'
 import { typeById } from '../data'
 import { useInfiniteSatellites } from '../hooks/useSatellites'
 import { useSatelliteFilters } from '../hooks/useSatelliteFilters'
+import { useScrollToCard } from '../hooks/useScrollToCard'
 
 const Card = memo(function Card({ s, to }) {
   const t = typeById(s.kind) || typeById('observation')
@@ -54,7 +55,6 @@ const Card = memo(function Card({ s, to }) {
 export default function ActivePage() {
   const { id } = useParams()
   const { search, state } = useLocation()
-  const scrolledFor = useRef(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [drawerSettled, setDrawerSettled] = useState(false)
 
@@ -82,14 +82,14 @@ export default function ActivePage() {
     Boolean,
   ).length
 
-  useEffect(() => {
-    if (!id || state?.fromList || scrolledFor.current === id || items.length === 0) return
-    const el = document.querySelector(`[data-card-id="${CSS.escape(id)}"]`)
-    if (el) {
-      scrolledFor.current = id
-      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
-    }
-  }, [id, state, items.length])
+  useScrollToCard(id, {
+    disabled: Boolean(state?.fromList),
+    ready: !isPending && items.length > 0,
+    itemCount: items.length,
+    hasNextPage: Boolean(hasNextPage),
+    isFetchingNextPage,
+    onLoadMore: fetchNextPage,
+  })
 
   const eyebrow = isPending
     ? 'Live CelesTrak data · Loading…'
